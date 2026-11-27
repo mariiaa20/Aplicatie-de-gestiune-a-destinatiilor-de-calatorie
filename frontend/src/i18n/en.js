@@ -48,6 +48,9 @@ export default {
   },
   // în engleză textele din date rămân cum sunt scrise acolo
   highlights: {},
+  places: {},
+  countryNames: {},
+  sampleHighlights: {},
   then: {},
 
   // ---------- ce se repetă pe mai multe pagini ----------

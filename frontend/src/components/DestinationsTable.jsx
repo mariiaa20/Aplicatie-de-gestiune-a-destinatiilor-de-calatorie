@@ -8,6 +8,7 @@ import { LOCATION_TYPES } from "../constants.js";
 import { daysToSeason } from "../utils/season.js";
 import { playStamp } from "../utils/flapSound.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
+import { highlightText, placeName } from "../i18n/places.js";
 import styles from "./DestinationsTable.module.css";
 
 // "Jun – Aug · €1–2k" shown under the destination name, in the chosen language (t)
@@ -19,7 +20,7 @@ const getMeta = (item, t) =>
 // the orders the list can be sorted in; numele lor sunt în t.table.sorts
 const SORTS = {
   added: () => 0,
-  name: (a, b) => a.title.localeCompare(b.title),
+  name: (a, b) => a.shownName.localeCompare(b.shownName),
   budget: (a, b) => budgetRank(a) - budgetRank(b),
   season: (a, b) => daysToSeason(a) - daysToSeason(b)
 };
@@ -33,7 +34,7 @@ function budgetRank(item) {
 // Stage 7: the add form moved to DestinationForm. This table only shows,
 // filters and edits the destinations; every change goes up to App.
 export default function DestinationsTable({ destinations, onToggle, onDelete, onUpdate }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [expandedId, setExpandedId] = useState(null);
   const [budgetFilter, setBudgetFilter] = useState("");
   const [monthFilter, setMonthFilter] = useState("");
@@ -65,10 +66,13 @@ export default function DestinationsTable({ destinations, onToggle, onDelete, on
   const query = search.trim().toLowerCase();
   const filtersActive = Boolean(budgetFilter || monthFilter || query);
   // filter, then sort a copy (sort would change the array in place)
+  // shownName: the name in the chosen language ("Lisabona, Portugalia"); the search finds
+  // a place by it and by the name saved in English
   const visibleDestinations = destinations
+    .map((d) => ({ ...d, shownName: placeName(d.title, lang) }))
     .filter(
       (d) =>
-        (!query || d.title.toLowerCase().includes(query)) &&
+        (!query || d.shownName.toLowerCase().includes(query) || d.title.toLowerCase().includes(query)) &&
         (!budgetFilter || d.budget === budgetFilter) &&
         (!monthFilter || periodIncludesMonth(d.periodFrom, d.periodTo, monthFilter))
     )
@@ -214,7 +218,7 @@ export default function DestinationsTable({ destinations, onToggle, onDelete, on
                                     onClick={(e) => e.stopPropagation()}
                                     data-testid="item-link"
                                   >
-                                    {item.title}
+                                    {item.shownName}
                                   </Link>
                                   <span className={styles.destSub}>
                                     {meta && <span>{meta}</span>}
@@ -255,7 +259,7 @@ export default function DestinationsTable({ destinations, onToggle, onDelete, on
                                 <div className={styles.detailBox}>
                                   <DestinationPhoto title={item.title} photo={item.photo} />
                                   {item.highlight && (
-                                    <p className={styles.detailHighlight}>{item.highlight}</p>
+                                    <p className={styles.detailHighlight}>{highlightText(item.highlight, lang)}</p>
                                   )}
 
                                   <div className={styles.detailField}>

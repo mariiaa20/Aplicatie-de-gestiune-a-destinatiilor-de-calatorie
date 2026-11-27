@@ -1,12 +1,13 @@
 import { useEffect, useRef } from "react";
 import { useLanguage } from "../i18n/LanguageContext.js";
+import { placeName } from "../i18n/places.js";
 import styles from "./UndoToast.module.css";
 
 const SHOW_MS = 7000; // how long "Undo" stays on screen
 
 // "Lisbon deleted. Undo" at the bottom of the page, for a few seconds after a delete
 export default function UndoToast({ deleted, onUndo, onClose }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   // the latest onClose, so the timer does not start again on every render
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -24,7 +25,7 @@ export default function UndoToast({ deleted, onUndo, onClose }) {
     <div className={styles.toast} role="status" key={deleted.item.id}>
       <span>
         {t.undo.before}
-        <strong>{deleted.item.title}</strong>
+        <strong>{placeName(deleted.item.title, lang)}</strong>
         {t.undo.after}
       </span>
       <button type="button" className={styles.undo} onClick={onUndo}>

@@ -2,12 +2,13 @@ import { Link } from "react-router-dom";
 import StarRating from "./StarRating.jsx";
 import DeleteButton from "./DeleteButton.jsx";
 import { useLanguage } from "../i18n/LanguageContext.js";
+import { placeName } from "../i18n/places.js";
 import styles from "./DestinationCard.module.css";
 
 // stampIndex: the place of the card in its list, so the stamps land one after another
 export default function DestinationCard({ destination, onToggle, onDelete, onRate, stampIndex = 0 }) {
   const { id, title, category, type, visited, rating = 0 } = destination;
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   return (
     <li
@@ -31,7 +32,7 @@ export default function DestinationCard({ destination, onToggle, onDelete, onRat
           <div className={styles.destinationDetails}>
             <h3>
               <Link to={`/destinations/${id}`} className={styles.titleLink}>
-                {title}
+                {placeName(title, lang)}
               </Link>
             </h3>
             <p className={styles.destinationCategory}>{t.categories[category] || category}</p>

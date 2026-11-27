@@ -4,6 +4,7 @@ import PassportBook, { BookPage } from "./PassportBook.jsx";
 import { BUDGET_OPTIONS, formatPeriod, periodIncludesMonth } from "../utils/travelOptions.js";
 import { REGIONS, SUGGESTIONS } from "../data/suggestions.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
+import { highlightText, placeName } from "../i18n/places.js";
 import { playStamp } from "../utils/flapSound.js";
 import styles from "./InspirationSection.module.css";
 
@@ -42,7 +43,7 @@ function machineLine(title) {
 }
 
 // highlight: the description in the chosen language, so the search finds what is on screen
-function matches(suggestion, highlight, filters) {
+function matches(suggestion, highlight, shownName, filters) {
   const search = filters.search.trim().toLowerCase();
 
   if (filters.type !== "all" && suggestion.type !== filters.type) return false;
@@ -54,6 +55,7 @@ function matches(suggestion, highlight, filters) {
   if (
     search &&
     !suggestion.title.toLowerCase().includes(search) &&
+    !shownName.toLowerCase().includes(search) &&
     !highlight.toLowerCase().includes(search)
   ) {
     return false;
@@ -62,9 +64,9 @@ function matches(suggestion, highlight, filters) {
 }
 
 export default function InspirationSection({ destinations = [], onAdd }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   // the description of an idea: in Romanian from ro.js, in English as it is in suggestions.js
-  const highlightOf = (suggestion) => t.highlights[suggestion.title] ?? suggestion.highlight;
+  const highlightOf = (suggestion) => highlightText(suggestion.highlight, lang);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [spread, setSpread] = useState(0);
   // the idea chosen by "Surprise me", it gets a gold frame
@@ -81,7 +83,7 @@ export default function InspirationSection({ destinations = [], onAdd }) {
 
   // derived values, nothing extra in state
   const visible = SUGGESTIONS.filter((suggestion) =>
-    matches(suggestion, highlightOf(suggestion), filters)
+    matches(suggestion, highlightOf(suggestion), placeName(suggestion.title, lang), filters)
   );
   const spreadCount = Math.max(1, Math.ceil(visible.length / PER_SPREAD));
   const current = Math.min(spread, spreadCount - 1);
@@ -136,8 +138,8 @@ export default function InspirationSection({ destinations = [], onAdd }) {
         periodFrom: suggestion.from,
         periodTo: suggestion.to,
         budget: suggestion.budget,
-        // saved in the language that is on screen when you add it
-        highlight: highlightOf(suggestion),
+        // saved in English, like the name; the page translates it when it shows it
+        highlight: suggestion.highlight,
         photo: ""
       });
       // saved: the stamp falls on the visa, with its thud
@@ -185,7 +187,7 @@ export default function InspirationSection({ destinations = [], onAdd }) {
             <span className={styles.visaRegion}>{t.regions[suggestion.region]}</span>
           </p>
 
-          <h3 className={styles.visaTitle}>{suggestion.title}</h3>
+          <h3 className={styles.visaTitle}>{placeName(suggestion.title, lang)}</h3>
           <p className={styles.visaText}>{highlightOf(suggestion)}</p>
 
           <dl className={styles.visaFields}>

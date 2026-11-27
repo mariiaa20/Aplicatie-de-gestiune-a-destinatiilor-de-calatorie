@@ -8,6 +8,7 @@ import DestinationPhoto from "../components/DestinationPhoto.jsx";
 import StarRating from "../components/StarRating.jsx";
 import MonthWeather from "../components/MonthWeather.jsx";
 import { useLanguage } from "../i18n/LanguageContext.js";
+import { highlightText, placeName } from "../i18n/places.js";
 import styles from "./DestinationDetailPage.module.css";
 
 // "Lisbon, Portugal" -> "LISBON<PORTUGAL", the way names are printed in a machine line
@@ -51,7 +52,7 @@ export default function DestinationDetailPage() {
   const { id } = useParams(); // always text, for example "3"
   const { changeDestination, removeDestination } = useOutletContext();
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [destination, setDestination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -154,10 +155,10 @@ export default function DestinationDetailPage() {
           <div className={styles.info}>
             <p className={styles.kind}>{t.detail.record(destination.id)}</p>
             <h2 className={styles.title} data-testid="detail-title">
-              {destination.title}
+              {placeName(destination.title, lang)}
             </h2>
             {destination.highlight && (
-              <p className={styles.highlight}>{destination.highlight}</p>
+              <p className={styles.highlight}>{highlightText(destination.highlight, lang)}</p>
             )}
             {countdown && <p className={styles.countdown}>{countdown}</p>}
 

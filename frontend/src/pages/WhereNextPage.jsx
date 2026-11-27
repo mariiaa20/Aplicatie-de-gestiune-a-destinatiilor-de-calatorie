@@ -9,6 +9,7 @@ import { boardText, gateOf, pickOne, someOthers, timeFromNow } from "../utils/de
 import { unlockFlapSound } from "../utils/flapSound.js";
 import ServerError from "../components/ServerError.jsx";
 import { useLanguage } from "../i18n/LanguageContext.js";
+import { placeName } from "../i18n/places.js";
 import styles from "./WhereNextPage.module.css";
 
 const LINES = 6;
@@ -17,10 +18,11 @@ const OTHER_REMARKS = ["onTime", "onTime", "delayed", "gateOpen", "scheduled", "
 
 // one line of the board for a trip: the board shows the place itself,
 // the boarding pass says which airport you fly to and how you get there
+// (place: the name saved in English; the board shows it in the chosen language)
 function rowFor(trip, line, remark) {
   return {
     time: timeFromNow(20 + line * 15),
-    destination: boardText(trip.title),
+    place: trip.title,
     gate: gateOf(trip.title),
     remark
   };
@@ -30,7 +32,7 @@ function rowFor(trip, line, remark) {
 // then prints a boarding pass for it.
 export default function WhereNextPage() {
   const { destinations, loading, error, addSuggestion } = useOutletContext();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const [source, setSource] = useState("list"); // "list" or "anywhere"
   const [month, setMonth] = useState("");
@@ -60,12 +62,8 @@ export default function WhereNextPage() {
     const planned = destinations
       .filter((d) => !d.visited)
       .map((d) => ({ ...d, from: d.periodFrom, to: d.periodTo }));
-    // "Anywhere": the places still to visit from the list, plus every idea not in it yet,
-    // each idea with its description in the chosen language
-    const ideas = SUGGESTIONS.filter((s) => !inList(s.title)).map((s) => ({
-      ...s,
-      highlight: t.highlights[s.title] ?? s.highlight
-    }));
+    // "Anywhere": the places still to visit from the list, plus every idea not in it yet
+    const ideas = SUGGESTIONS.filter((s) => !inList(s.title));
     const trips = source === "list" ? planned : [...planned, ...ideas];
     return (
       trips
@@ -76,7 +74,7 @@ export default function WhereNextPage() {
         .filter((t) => !month || !t.from || periodIncludesMonth(t.from, t.to, month))
         .filter((t) => !budget || t.budget === budget)
     );
-  }, [destinations, source, month, budget, t]);
+  }, [destinations, source, month, budget]);
 
   // places from the list that the board leaves out, because we do not know their airport
   const noAirport = destinations.filter((d) => !d.visited && !airportFor(d.title));
@@ -94,6 +92,7 @@ export default function WhereNextPage() {
   // the remark keys become text in the chosen language
   const boardRows = (phase === "idle" ? idleRows : rows).map((row) => ({
     ...row,
+    destination: boardText(placeName(row.place, lang)),
     remark: t.next.remarks[row.remark]
   }));
 
@@ -289,13 +288,13 @@ export default function WhereNextPage() {
           {noAirport.length > 0 && (
             <p className={styles.note}>
               {t.next.noAirport}
-              {noAirport.map((d) => d.title).join(", ")}.
+              {noAirport.map((d) => placeName(d.title, lang)).join(", ")}.
             </p>
           )}
           {inRomania.length > 0 && (
             <p className={styles.note}>
               {t.next.inRomania}
-              {inRomania.map((d) => d.title).join(", ")}.
+              {inRomania.map((d) => placeName(d.title, lang)).join(", ")}.
             </p>
           )}
 

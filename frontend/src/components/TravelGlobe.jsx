@@ -14,6 +14,7 @@ import { useWikiCoordinates } from "../hooks/useWikiPhoto.js";
 import { BookPage } from "./PassportBook.jsx";
 import { useLanguage } from "../i18n/LanguageContext.js";
 import { countryName } from "../i18n/countries.js";
+import { placeName } from "../i18n/places.js";
 import styles from "./TravelGlobe.module.css";
 
 const SIZE = 440;
@@ -444,7 +445,7 @@ export default function TravelGlobe({ destinations, onToggle, firstPage = 4 }) {
                 >
                   {place.visited && <circle r="9" className={styles.globePinHalo} />}
                   <circle r="5" className={styles.globePinDot} />
-                  <title>{place.title}</title>
+                  <title>{placeName(place.title, lang)}</title>
                 </g>
               );
             })}
@@ -537,7 +538,7 @@ export default function TravelGlobe({ destinations, onToggle, firstPage = 4 }) {
                       onClick={() => place && flyTo(place)}
                       disabled={!place}
                     >
-                      <span className={styles.globePlaceName}>{d.title}</span>
+                      <span className={styles.globePlaceName}>{placeName(d.title, lang)}</span>
                       <span className={styles.globePlaceCountry}>{where}</span>
                     </button>
                   </li>

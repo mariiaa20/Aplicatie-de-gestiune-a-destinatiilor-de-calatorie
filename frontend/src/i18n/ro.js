@@ -50,6 +50,49 @@ export default {
     Oceania: "Oceania"
   },
 
+  // numele locurilor care se scriu altfel în română (partea dinainte de virgulă);
+  // cele care se scriu la fel (Tokyo, Santorini, Kyoto...) nu au nevoie să fie aici
+  places: {
+    Lisbon: "Lisabona",
+    Prague: "Praga",
+    Vienna: "Viena",
+    Brussels: "Bruxelles",
+    Venice: "Veneția",
+    Zurich: "Zürich",
+    Kraków: "Cracovia",
+    Seoul: "Seul",
+    Crete: "Creta",
+    Bucharest: "București",
+    Dolomites: "Dolomiți",
+    "Banff National Park": "Parcul Național Banff",
+    "New York City": "New York",
+    "Mexico City": "Ciudad de México",
+    "Phi Phi Islands": "Insulele Phi Phi",
+    "Whitsunday Islands": "Insulele Whitsunday",
+    "Hamilton Island": "Insula Hamilton",
+    "Făgăraș Mountains": "Munții Făgăraș",
+    "High Tatras": "Tatra Înalți",
+    "Atlas Mountains": "Munții Atlas",
+    "Mount Fuji": "Muntele Fuji"
+  },
+
+  // țări scrise mai scurt decât le scrie browserul, sau pe care nu le știe
+  countryNames: { USA: "SUA", Scotland: "Scoția", "Czech Republic": "Cehia" },
+
+  // descrierile celor 6 destinații de start (backend), după textul în engleză
+  sampleHighlights: {
+    "Temples, street food and neon nights, with cherry blossoms in spring.":
+      "Temple, mâncare de stradă și nopți în neon, cu cireși înfloriți primăvara.",
+    "Whitewashed villages and caldera sunsets in Oia.": "Sate albe și apusuri deasupra calderei, la Oia.",
+    "Turquoise lakes and Rocky Mountain trails, with skiing in winter.":
+      "Lacuri turcoaz și trasee în Munții Stâncoși, cu schi iarna.",
+    "Tiled streets, tram rides and sunset viewpoints.":
+      "Străzi cu faianță, plimbări cu tramvaiul și apusuri de pe belvedere.",
+    "Jagged peaks, mountain huts and alpine lakes.": "Vârfuri zimțate, cabane și lacuri alpine.",
+    "EU institutions, Art Nouveau facades and a long lunch at the Grand-Place.":
+      "Instituțiile UE, fațade Art Nouveau și un prânz lung în Grand-Place."
+  },
+
   // descrierile ideilor din Get inspired (data/suggestions.js), după numele locului
   highlights: {
     "Lisbon, Portugal": "Străzi cu faianță, plimbări cu tramvaiul și apusuri de pe belvedere.",

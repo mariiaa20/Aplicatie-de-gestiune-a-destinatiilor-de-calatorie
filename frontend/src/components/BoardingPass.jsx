@@ -14,6 +14,7 @@ import {
   travelClass
 } from "../utils/departures.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
+import { highlightText, placeName } from "../i18n/places.js";
 import styles from "./BoardingPass.module.css";
 
 // The ticket printed under the board for the place it stopped on.
@@ -21,7 +22,10 @@ import styles from "./BoardingPass.module.css";
 // home: the Romanian airport the trip starts from
 export default function BoardingPass({ trip, passenger, boardingTime, onAdd, saving, home = HOME_AIRPORT }) {
   const HOME = home;
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const shownName = placeName(trip.title, lang);
+  const arrivalCity = placeName(trip.airport.city, lang);
+  const why = highlightText(trip.highlight, lang);
   const [stamped, setStamped] = useState(false); // added to the list from this pass
   const fields = t.pass.fields;
   // the flight leaves from a big airport; from a smaller city you drive there first
@@ -40,7 +44,7 @@ export default function BoardingPass({ trip, passenger, boardingTime, onAdd, sav
   // how to get from the airport to the place, translated in ro.js after the English text
   const then = trip.airport.then
     ? t.pass.then(t.then[trip.airport.then] ?? trip.airport.then)
-    : t.pass.landIn(trip.title.split(",")[0]);
+    : t.pass.landIn(shownName.split(",")[0]);
   let x = 0;
 
   // saved in My Travel List: the pass gets an "Added" stamp, with its thud
@@ -61,7 +65,7 @@ export default function BoardingPass({ trip, passenger, boardingTime, onAdd, sav
       fromCity: departureLabel,
       byRoad,
       toCode: code,
-      toCity: trip.airport.city,
+      toCity: arrivalCity,
       then,
       date,
       boarding: boardingTime,
@@ -70,13 +74,13 @@ export default function BoardingPass({ trip, passenger, boardingTime, onAdd, sav
       seat,
       travelClass: seatClass,
       trip: tripKind,
-      why: trip.highlight,
+      why,
       bars
     });
   }
 
   return (
-    <article className={styles.pass} aria-label={t.pass.label(trip.title)}>
+    <article className={styles.pass} aria-label={t.pass.label(shownName)}>
       <div className={styles.main}>
         {stamped && (
           <span className={styles.passStamp} aria-hidden="true">
@@ -101,7 +105,7 @@ export default function BoardingPass({ trip, passenger, boardingTime, onAdd, sav
           </div>
           <div className={styles.to}>
             <p className={styles.code}>{code}</p>
-            <p className={styles.city}>{trip.airport.city}</p>
+            <p className={styles.city}>{arrivalCity}</p>
           </div>
         </div>
 
@@ -147,7 +151,7 @@ export default function BoardingPass({ trip, passenger, boardingTime, onAdd, sav
           </div>
         </dl>
 
-        {trip.highlight && <p className={styles.why}>{trip.highlight}</p>}
+        {why && <p className={styles.why}>{why}</p>}
 
         <div className={styles.actions}>
           {trip.id !== undefined ? (
