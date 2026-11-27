@@ -1,73 +1,299 @@
-# Proiect Rețele neuronale 2026–2027
+# Aplicatie-de-gestiune-a-destinatiilor-de-calatorie
+# Travel Destinations Manager
+An application that helps users manage and organize their travel destinations.
 
-**Student:** STANCIU Maria-Emilia · **Grupa:** 633AB
-**Repository:** FIIR-RN2026/633ab-stanciu-maria-emilia
+## Data model
+| Field | Type | Notes |
+|---|---|---|
+| Destination Name | text | required, max 100 chars |
+| Visited | boolean | toggled from the list, default false |
+| Location Type | fixed values | Beach, Mountain, City Break |
+| Trip Category | relation | Vacation, Business |
+| Traveler | relation | the owner of the item |
 
-<!-- RN:INCEPUT reguli -->
-> Acest fișier se completează pe parcursul proiectului. La fiecare pas, cadrele didactice adaugă mai jos o secțiune nouă, cu câmpurile de completat.
->
-> - Completați doar câmpurile indicate, în afara blocurilor marcate cu `RN:`.
-> - Nu modificați și nu ștergeți rândurile care încep cu `<!-- RN:`.
-> - Înainte de a lucra local, actualizați repository-ul (`git pull`).
-<!-- RN:SFARSIT reguli -->
+Sample data used across all stages:
+1. Tokyo, Japan — planned, City Break
+2. Santorini, Greece — visited, Beach
+3. Banff National Park — planned, Mountain
 
-## P1 · Propunerea de proiect
-<!-- RN:INCEPUT P1 -->
-> Fișa P1 se completează și se încarcă în `docs/`, cu același conținut ca în Moodle. Instrucțiunile sunt în Moodle, la activitatea *P1 · Propunerea de proiect*.
-<!-- RN:SFARSIT P1 -->
+Stage 6 added Lisbon, the Dolomites and Brussels in `frontend/db.json`. Since stage 9 the six destinations are kept by the Express server in `backend/` (in its memory and in a JSON file for now, in MariaDB from stage 10), and `db.json` is gone.
 
-**Titlul provizoriu al proiectului:** Recunoașterea condițiilor meteo din camera de șantier (ploaie, ceață, ninsoare, senin), pentru decizia de lucru la înălțime
-
-**Nevoia, pe scurt (1–2 propoziții):** Pe șantier, decizia de a opri sau de a continua lucrul la înălțime se ia astăzi din aprecierea vizuală a unei singure persoane, fără istoric și fără consecvență. Un sistem care clasifică automat vremea din imaginile camerei oferă o bază obiectivă și un jurnal care justifică decizia în fața unui control.
-
-**Fișa P1 (versiunea curentă):** [docs/RN_P1_Stanciu_Maria.md](docs/RN_P1_Stanciu_Maria.md)
-
-<!-- RN:SECTIUNI-NOI -->
-
-## Cum se reia experimentul
-
+## How to run
+The app needs two terminals, one for the server and one for the site:
+```bash
+cd backend && npm install && npm run dev    # terminal 1, the API on http://localhost:3001
+cd frontend && npm install && npm run dev   # terminal 2, the site on http://localhost:5173
 ```
-python src/ruleaza_tot.py
-```
+The server saves the destinations in `backend/data/destinations.json`, so they stay after a restart. To start again from the six sample destinations, stop the server and delete that file.
 
-Reface tot lanțul: manifestul, separarea, reperele S0 și S1, diagnosticul de la P4 și evaluarea pe validarea nouă. Nu reantrenează rețeaua, ci folosește modelul păstrat în `models/retea.pt` — rezultatele din fișa P4 sunt despre acel model. Pentru lanțul complet, inclusiv antrenarea:
-
-```
-python src/ruleaza_tot.py --cu-antrenare
-```
-
-**Pachete necesare**
-
-```
-pip install pillow numpy matplotlib
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-```
-
-**Datele nu sunt în repository.** Imaginile publice aparțin autorilor seturilor, iar fotografiile proprii conțin uneori mașini cu numere de înmatriculare lizibile sau trecători. În repository urc doar manifestul, separarea, programele, rezultatele și câteva exemple. Pentru a rula lanțul, `data/pilot/` se reconstituie astfel:
-
-```
-data/pilot/
-├── public/
-│   ├── kaggle/{ploaie,ceata,ninsoare}/      Weather Image Recognition (Kaggle)
-│   └── mendeley/senin/                      Multi-class Weather Dataset (Mendeley)
-└── propriu/
-    └── <loc>_<AAAA-LL-ZZ>/<clasa>/          fotografii proprii, un folder pe loc
-```
-
-Numele folderului din `propriu/` este important: partea dinaintea datei devine **grupul** folosit la separare, iar data este citită de acolo atunci când fotografia nu mai are metadate EXIF.
-
-**Ce produce rularea**
-
-| Fișier | Conținut |
+## AI usage
+| Tool | Used for |
 |---|---|
-| `data/pilot/manifest.csv` | câte un rând pe imagine: sursa, grupul, momentul, răspunsul corect |
-| `data/split.csv` | setul fiecărui exemplu: antrenare, validare sau test |
-| `results/p3.json`, `results/p4.json` | rezultatele pe validare, scrise de cod |
-| `results/predictii_validare.csv` | ce a prezis fiecare soluție pentru fiecare imagine de validare |
-| `results/*.png` | curbele de antrenare și matricele de confuzie |
-| `models/retea.pt` | parametrii rețelei antrenate |
+| ChatGPT / Gemini | README structure, data model, stages 1-4 |
+| Claude | Stage 5: state, delete, light and dark theme. Stage 6: loading data from json-server. Stage 7: form, validation, saving to the API, plus the pages, the travel globe and the passport look. Stage 8: layout and routes, detail page, CSS Modules. Stage 9: the Express server, validation, error messages |
 
-**Surse de date**
+Details per stage: see the `ai-log/` folder.
 
-- Weather Image Recognition, Jehan Bhathena, Kaggle — https://www.kaggle.com/datasets/jehanbhathena/weather-dataset
-- Multi-class Weather Dataset for Image Classification, Mendeley Data, 2018, licență CC BY 4.0 — https://data.mendeley.com/datasets/4drtyfjtfy/1
+## Status
+- [x] Stage 1: static mockup
+- [x] Stage 2: data logic in JavaScript
+- [x] Stage 3: Vite and React project
+- [x] Stage 4: components rendered from data
+- [x] Stage 5: local state and events
+- [x] Stage 6: data from a mock API
+- [x] Stage 7: form and validation
+- [x] Stage 8: routing and detail page
+- [x] Stage 9: own backend with Express
+- [ ] Stage 10: MariaDB and full CRUD
+
+## Stage 2: data logic
+Plain JavaScript, no DOM. `destinations.js` holds the array and the functions that read and change it. Results are printed in the browser console (F12).
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S2-R1 | JS file linked, logs on page load | index.html#L.. | open page, F12 |
+| S2-R2 | 3+ items with id, name, state, tag | destinations.js#L..-L.. | read |
+| S2-R3 | list, count, search, add, toggle, delete | destinations.js#L..-L.. | console output |
+| S2-R4 | add rejects empty name and invalid tag | destinations.js#L..-L.. | last 2 console lines |
+| S2-R5 | original array unchanged after add | destinations.js#L.. | console line |
+| S2-R6 | README Stage 2 section + AI log | README.md, ai-log/etapa-02.md | read |
+| S2-R7 | commit "Stage 2" pushed | link to the commit | commit history |
+
+## Stage 3: Vite and React project
+The app now lives in `frontend/`, built with Vite and React. The destination data from stage 2 has been moved into the main component (`App.jsx`), and the destination list is temporarily rendered in raw JSON format.
+
+### Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S3-R1 | npm run dev starts without errors | frontend/package.json | `npm install`, `npm run dev` |
+| S3-R2 | app name and counter computed from data | frontend/src/App.jsx | edit data, save |
+| S3-R3 | data from README, not from the example | frontend/src/App.jsx | compare with README |
+| S3-R4 | stage 1 styles reused | frontend/src/App.css | look at the page |
+| S3-R5 | node_modules ignored, build passes | frontend/.gitignore | `npm run build` |
+| S3-R6 | README Stage 3 section + AI log | README.md, ai-log/etapa-03.md | read |
+| S3-R7 | commit "Stage 3" pushed | https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/commit/e92830a | commit history |
+
+## Stage 4: components rendered from data
+The raw JSON view was replaced with reusable React components rendering data:
+- `DestinationList` receives the destinations array and maps it to cards, handling the empty state message.
+- `DestinationCard` receives an individual destination object through props and formats title, category, type badge, and visit status.
+
+### Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S4-R1 | 2+ components in src/components/ | frontend/src/components/ | open folder |
+| S4-R2 | card receives data through props | frontend/src/components/DestinationCard.jsx | read code |
+| S4-R3 | map + key={id}, no console warnings | frontend/src/components/DestinationList.jsx | F12, Console |
+| S4-R4 | message for empty list | frontend/src/components/DestinationList.jsx | pass `[]` as prop |
+| S4-R5 | state changes the card look | frontend/src/components/DestinationCard.jsx | toggle `visited` boolean |
+| S4-R6 | README Stage 4 section + AI log | README.md, ai-log/etapa-04.md | read |
+| S4-R7 | commit "Stage 4" pushed | https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/commit/8de328b | commit history |
+
+## Stage 5: local state and events
+The destination list lives in React state, inside `App`. Ticking and deleting now work straight from the page, and the counters in the header follow on their own, because they are recalculated from the list on every render instead of being stored. A button in the top right corner of the page switches between light and dark mode.
+
+What the stage added:
+- `App` owns the list and both update functions. `handleToggleVisited` uses `map` and `handleDeleteDestination` uses `filter`, so a new array is built every time and nothing in state is changed in place.
+- `DestinationList` and `DestinationsTable` do not change anything; they only pass the functions down to the cards and the rows, which call them.
+- Each card and each table row has a controlled checkbox (`checked` + `onChange`) and a delete button. `DeleteButton` is a small shared component, so the icon and the `aria-label` are written once.
+- The theme is kept in state for the button label, while the `data-theme` attribute on `<html>` is what the CSS reacts to. The button sits outside `<header>`: the header has `backdrop-filter`, which makes it the containing block for a `position: fixed` child, so inside it the button stayed glued to the header instead of the page.
+- Every colour in `App.css` moved into a CSS variable. The dark theme only redefines those variables, in two blocks (the system preference and the explicit choice), with no duplicated rules per component.
+
+### Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S5-R1 | list kept in useState, in App | frontend/src/App.jsx#L.. | read |
+| S5-R2 | toggling changes state and card look | frontend/src/App.jsx#L..-L.., frontend/src/components/DestinationCard.jsx#L.. | click a checkbox |
+| S5-R3 | delete removes the item | frontend/src/App.jsx#L.., frontend/src/components/DeleteButton.jsx#L.. | click the bin icon |
+| S5-R4 | header counter derived, not in state | frontend/src/App.jsx#L.. | toggle, watch header |
+| S5-R5 | immutable updates (no push, splice, assignment) | frontend/src/App.jsx#L..-L.. | read |
+| S5-R6 | light / dark toggle: state + data-theme on html | frontend/src/App.jsx#L..-L.., frontend/src/App.css#L..-L.. | click the button, both system themes |
+| S5-R7 | no console warnings; README + AI log | README.md, ai-log/etapa-05.md | F12, Console |
+| S5-R8 | commit "Stage 5" pushed | https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/commit/2961b6c | commit history |
+
+## Stage 6: data from a mock API
+The destinations no longer live in the React code. They are served by json-server from `frontend/db.json`, and the app asks for them when the page opens. Every load now has three possible outcomes, and each one shows something on screen: a "Loading destinations…" message while waiting, the list when the answer arrives, and an error message that says what to do when the server does not answer.
+
+What the stage added:
+- `db.json` holds six destinations, varied by type, category and status. json-server turns the `destinations` key into the `/destinations` route.
+- `src/api.js` is the only file that calls `fetch`. It checks `res.ok`, because `fetch` does not throw on a 404 or 500, only when it cannot reach the server at all. The address comes from `VITE_API_URL`, documented in `.env.example`, with `http://localhost:3001` as fallback.
+- In `App.jsx`, the list starts as an empty array, next to two new states, `loading` and `error`. A `useEffect` with an empty dependency list loads the data once, after the first render. The `ignore` flag cleans up the effect, so no state is set if the component is gone by the time the answer arrives.
+- The loading and error messages reuse the theme variables from stage 5, so they look right in dark mode too.
+
+Ticking and deleting still change only the state, so they are lost on refresh. They reach the server in stage 7.
+
+### Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S6-R1 | npm run api starts, route shows JSON | frontend/package.json#L.., frontend/db.json | open localhost:3001/destinations |
+| S6-R2 | data no longer in React code | frontend/src/App.jsx#L.. (useState([])) | read |
+| S6-R3 | loading message while waiting | frontend/src/App.jsx#L.. | `--delay 4000` |
+| S6-R4 | error message when API is down | frontend/src/App.jsx#L..-L.. | stop npm run api, refresh |
+| S6-R5 | fetch only in api.js, URL from env | frontend/src/api.js#L..-L.., frontend/.env.example | search for fetch |
+| S6-R6 | README Stage 6 section + AI log | README.md, ai-log/etapa-06.md | read |
+| S6-R7 | commit "Stage 6" pushed | https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/commit/e4d2949 | commit history |
+
+## Stage 7: form and validation
+Destinations can be added from the page. The form is controlled and validated, and every change (add, tick, rate, delete) goes to the API before it shows up in the list, so nothing is lost on refresh.
+
+What the stage added:
+- `DestinationForm.jsx` is a controlled form: every field has `value` and `onChange`, and `noValidate` turns off the browser's own bubbles, so the messages come from the app. `validate()` checks that the name is not empty, has at most 100 characters, contains at least one letter and is not already in the list. If something is wrong, the message appears under the fields and no request is sent.
+- While saving, the button is disabled and says "Saving…". The form is cleared only after the server confirms the save; if the save fails, the text stays in the fields and the error says what happened.
+- `api.js` has three new functions, `createDestination` (POST), `updateDestination` (PATCH) and `deleteDestination` (DELETE), all going through the shared `request()`. `App` updates the list only after the server answers, with the object the server sends back.
+- `tw.json`, in the root of the repository, tells the automated check where the data is. The rows of My Travel List and the form have the `data-testid` attributes it looks for. The form and the list stay together on the home page, because the check adds a destination and looks for it on the same page.
+
+Extra work in the same stage:
+- Three pages with `react-router-dom`: My Travel List (`/`), Travel Globe (`/globe`) and Get inspired (`/inspiration`). An unknown address shows a "Page not found" page.
+- Travel Globe: a globe drawn with `d3-geo` and the `world-atlas` map. Ticking a destination hatches its country. The globe can be dragged and zoomed, and a click on a name flies there. The coordinates come from Wikipedia, and the places I have visited get a stamp and a rating on the next pages.
+- A passport look: leather cover, paper pages with a guilloché pattern, visited places shown as ink stamps, and page numbers from 2 onwards. On the globe page and on Get inspired, the pages turn with an animation (a simple fade on phones).
+- Get inspired is the visa section of the passport, with 40 ideas, filters (type, region, budget, month, search) and a "Surprise me" button. An idea is added with its best season already set as the period.
+
+### Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S7-R1 | controlled form: value + onChange on every field | frontend/src/components/DestinationForm.jsx#L152-L347 | read |
+| S7-R2 | empty name shows an error, nothing is sent | frontend/src/components/DestinationForm.jsx#L64-L79 (validate), #L95-L102 | submit empty, watch Network |
+| S7-R3 | added item shows in the list and survives refresh | frontend/src/App.jsx#L61-L65 (handleAddDestination), frontend/src/api.js#L23-L29 | add, refresh |
+| S7-R4 | toggle and delete survive refresh | frontend/src/App.jsx#L77-L104 | toggle/delete, refresh |
+| S7-R5 | button disabled while sending, form cleared only on success | frontend/src/components/DestinationForm.jsx#L105-L123, #L338-L345 | `--delay 3000`; stop API and submit |
+| S7-R6 | tw.json and the data-testid attributes | tw.json, frontend/src/components/DestinationsTable.jsx#L139-L185 | querySelectorAll in the console |
+| S7-R7 | README Stage 7 section + AI log | README.md, ai-log/etapa-07.md | read |
+| S7-R8 | commit "Stage 7" pushed | https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/commit/5d817a2 | commit history |
+
+## Stage 8: routing and detail page
+The app is split into pages with React Router, all drawn inside one shared layout, and every destination has its own detail page at `/destinations/:id`. The styles moved from one big `App.css` into a `.module.css` file next to each component.
+
+Pages:
+| Address | Page | What it shows |
+|---|---|---|
+| `/` | `DestinationsPage` | the add form and My Travel List (pages 2–3 of the passport) |
+| `/destinations/:id` | `DestinationDetailPage` | the data page of one destination |
+| `/globe` | `GlobePage` | the travel globe, then the visited places (pages 4–7) |
+| `/inspiration` | `InspirationPage` | Get inspired, the visa pages (from page 8 on) |
+| `/where-next` | `WhereNextPage` | a departure board that picks the next trip |
+| `/about` | `AboutPage` | pages i–ii: contents, the journey so far, a stamp for every stage |
+| anything else | `NotFoundPage` | "Page not found", with a link back to the list |
+
+What the stage added:
+- `App.jsx` holds only the map of the routes. The route without a path renders `Layout`, so every page is drawn inside it, where `<Outlet />` is.
+- `Layout.jsx` has the cover with the title, the navigation and the theme button, written once for all pages. The links are `NavLink`s, which add `aria-current="page"` to the open page by themselves, and `end` on the first one stops `/` from matching every address.
+- The list and the functions that change it moved from `App` into a custom hook, `hooks/useDestinations.js`. `Layout` calls it once and passes it to the pages through `<Outlet context>`, so the list, the globe and Get inspired always show the same data and the list is loaded only once. The counter moved from the header into the My Travel List sheet.
+- In My Travel List, the name of each destination is a `Link` to `/destinations/<id>`. `stopPropagation` keeps that click from also ticking the row.
+- `DestinationDetailPage` reads the id with `useParams()` and asks the server for that destination only (`fetchDestination(id)` in `api.js`), so a refresh or a typed address works too. The effect depends on `[id]`, so it runs again when the id in the address changes. It shows the fields that do not fit in the list: the description, the period, the budget, the rating and the number. An id that is not on the server (for example `/destinations/999`) shows an error message and a way back, not an empty screen.
+- `constants.js` holds the fixed values and their labels (location types, trip categories), used by the form, the list, the cards, the detail page and Get inspired.
+- CSS Modules: `index.css` keeps only what every page uses (the colour variables for both themes, the page, the passport sheet `.card-box`, titles, buttons, badges, loading and error messages). Every component and every page has its own `.module.css`, imported as `styles` and used as `className={styles.name}`, so class names never clash between components.
+- New `data-testid` attributes: `nav`, `item-link` (instead of `item-title`), `detail`, `detail-title`, and `loading` / `error` on the detail page, `not-found` on the 404 page. The ones from stage 7 stay where they were.
+
+Extra work in the same stage:
+- About is now pages i and ii of the passport: the table of contents with links, live numbers from the list, and every stage of the project as an entry stamp.
+- Where next? (`/where-next`): a split-flap departure board, like the old ones in airports, picks the next trip at random, either from My Travel List or from anywhere in the world (the list plus the 40 ideas), filtered by month and budget. Only places with a real airport can be picked: `data/airports.js` gives each one its airport code, and how to get there when the place has no airport of its own (Vama Veche: fly to Constanța, then 1 h by road). The letters turn one by one with a clack made with the Web Audio API (it can be turned off). When the board stops, a boarding pass is printed with the airport, gate, seat, a date in the best season and the class from the budget, a link that opens the flight search on Skyscanner for that day, and a button to add the place or open its page.
+
+### Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S8-R1 | header navigation changes page without reload | frontend/src/App.jsx#L15-L27, frontend/src/components/Layout.jsx#L49-L67 | click links, watch Network |
+| S8-R2 | click on an item opens its detail page | frontend/src/components/DestinationsTable.jsx#L157-L164, frontend/src/pages/DestinationDetailPage.jsx | click a title |
+| S8-R3 | refresh on the detail URL works; missing id shows an error | frontend/src/pages/DestinationDetailPage.jsx#L36-L87 | refresh /destinations/1, open /destinations/999 |
+| S8-R4 | unknown URL shows the app 404 page | frontend/src/App.jsx#L25 (path="*"), frontend/src/pages/NotFoundPage.jsx | open /ceva |
+| S8-R5 | each component has its .module.css; index.css only shared styles | frontend/src/components, frontend/src/pages, frontend/src/index.css | read |
+| S8-R6 | data-testid attributes from tables 7.3 and 8.2; detail route /destinations/:id | Layout.jsx, DestinationsTable.jsx, DestinationDetailPage.jsx, NotFoundPage.jsx | querySelector in the console |
+| S8-R7 | README Stage 8 section + AI log | README.md, ai-log/etapa-08.md | read |
+| S8-R8 | commit "Stage 8" pushed | https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/commit/b6d70e5 | commit history |
+
+## After stage 8: extra features
+- **Faster first page.** The globe, Where next? and Stats are loaded with `React.lazy` only when they are opened, so the world map and d3-geo are no longer in the first file the browser downloads.
+- **Delete with Undo.** After a delete, a message stays at the bottom of the page for 7 seconds with an Undo button. The delete happens on the server at once; Undo sends the same destination back, with the same id, so its links still work.
+- **Search and sort in My Travel List**: by name, and in the order added, by name, by budget or by the season that starts soonest.
+- **Every stamp is pressed on the page.** All the stamps of the passport come down big and tilted, hit the paper and bounce back a little: Visited on the cards and on the detail page, Added on the visas and on the boarding pass, the stage stamps on About, the continents and the countries in Stats. When there are several, they land one after another. When the stamp comes from a click (ticking a place as visited, adding an idea or a trip from the pass), it lands at once, the sheet takes the blow and you hear a thud made with the Web Audio API. A page that is turning shows its stamps already down, and people who asked their system for less motion see the stamps in place, without the animation.
+- **The detail page can change things**: mark as visited or planned, the stars, the period, the budget, and delete. It also says how many days are left until the best season starts, and shows the weather of that month (highs, lows and rainy days) from the free Open-Meteo archive API.
+- **Flight routes on the globe**: a line from Bucharest to every place, along the great circle; solid for visited places, dashed and moving for planned ones.
+- **Passport stats** (`/stats`): places, countries and continents visited, trips by kind, the months with the most places in season, and what the planned trips would cost together. Every bar uses one ink and is named in text, so colour never has to tell them apart.
+- **Download the boarding pass**: Where next? draws the pass on a `<canvas>` and saves it as a PNG, with the colours of the theme that is on.
+- **The passport opens.** On the first visit in a browser tab, the app starts with the passport closed on the leather; the light slides over the gold, the cover turns on its hinge and the app appears as the first page. It is skipped with a click or Escape, it is not shown to people who asked their system for less motion, and `?intro` at the end of the address shows it again.
+- **Leaving from any city in Romania, on a flight that really exists.** Where next? lets you choose where you leave from: Bucharest, Cluj-Napoca, Timișoara, Iași and Sibiu fly from their own airport, because from there you can reach the whole world with one or two connections (Sibiu has Lufthansa through Munich and Austrian through Vienna). The other cities drive first to the nearest of them, and the pass says so: "Arad (flying from Timișoara)", with "1 h by road from Arad" under the airport. This is on purpose: the airport in Arad has had no regular flights since 2015, and from the small airports only a few routes leave, so a search from there often found nothing. The date on the pass is also one that can be booked, between two weeks and 300 days from today, because airlines sell tickets about 11 months ahead. Places in Romania (Sibiu, Vama Veche, the Făgăraș Mountains) are left off the board, since you do not take a plane to them. The choice is remembered, and it shows on the board, on the pass and in the Skyscanner search.
+- **English and Romanian.** The EN / RO buttons next to the theme switch change the language of the whole site, without reloading the page. All the texts are in two files with the same keys, `src/i18n/en.js` and `src/i18n/ro.js`. A small React context (`i18n/LanguageContext.js` and `i18n/LanguageProvider.jsx`) gives every component the texts of the chosen language through `useLanguage()`, for example `t.form.submit`. The choice is remembered in the browser; on a first visit the site follows the language of the browser. Months, budgets, the departure board, the boarding pass, the stats and the 40 ideas are translated too (Romanian plurals included: 1 destinație, 5 destinații, 20 de destinații), and the country names on the globe and in Stats come from the browser itself, with `Intl.DisplayNames`. The names of the places stay as they are written, because the photo on Wikipedia and the airport are looked up by them. What is saved in `db.json` does not depend on the language (`"Vacation"`, `"city-break"`, `"500-1000"`), so the data and the automated check stay the same.
+- **A broken page does not take the site down.** The pages loaded later (the globe, Where next?, Stats) are wrapped in an error boundary (`components/PageErrorBoundary.jsx`). If one cannot load, for example after the files changed while the site was open, or if it breaks, the menu still works and the page shows a short message, the technical reason and a Reload button, instead of a white screen.
+- **Pages of different heights turn cleanly.** The globe spread is much taller than the visited places. While a page turns, both spreads are as tall as the taller one, so nothing sticks out of the book; when the leaf has landed, the book slides to its new height. The back of the turning leaf is copied again halfway through, so it shows the finished page and not one that is still loading.
+
+## Stage 9: own backend
+json-server is gone. The API is an Express 5 server in `backend/`, with REST routes, server side validation, the right HTTP codes and CORS. The list is kept in the server's memory and, after every change, also written to `backend/data/destinations.json` (`src/store.js`), so nothing is lost when the server restarts; stage 10 moves it to MariaDB. The React app works as before: all its requests were already in `frontend/src/api.js`, so the components did not change.
+
+```
+backend/
+  .env.example         PORT=3001, CORS_ORIGIN=http://localhost:5173
+  .gitignore           node_modules, .env
+  package.json         "type": "module", npm start / npm run dev (node --watch)
+  requests.http        every request, ready to send with the REST Client extension of VS Code
+  src/
+    server.js          starts the server on PORT (3001)
+    store.js           reads and writes data/destinations.json
+    app.js             CORS, express.json(), /health, the routes, 404, the error handler
+    validation.js      what a destination may contain
+    messages.js        the error messages, in Romanian and in English
+    routes/
+      destinations.js  the five routes and the sample data
+```
+
+The routes:
+| Method and address | What it does | Answer |
+|---|---|---|
+| `GET /destinations` | all destinations | 200 |
+| `GET /destinations/:id` | one destination | 200, 400 if the id is not a number, 404 if it does not exist |
+| `POST /destinations` | adds a destination; the server gives the id | 201 with the new destination, 400 if the data is not valid |
+| `PATCH /destinations/:id` | changes only the fields sent (ticked, rating, period, budget...) | 200 with the whole destination, 400, 404 |
+| `DELETE /destinations/:id` | deletes it | 204 without a body, 404 |
+| `GET /health` | checks that the server is up | 200 `{ "status": "ok" }` |
+| anything else | | 404 `{ "error": "Ruta nu există" }` |
+
+Every error has the same shape, `{ "error": "..." }`, and the site shows that text: on `/destinations/999` the page says "The destination does not exist" instead of "Server error: 404".
+
+What the server checks (`validation.js`), because anyone can send anything with curl, without the form:
+- `title` is required, has at most 100 characters and at least one letter;
+- `visited` is `true` or `false`; `rating` is a whole number from 0 to 5;
+- `type`, `category` and `budget` only take the fixed values of the frontend (`constants.js` and `utils/travelOptions.js`): `city-break`, `beach`, `mountain`; `Vacation`, `Business`; `under-500`, `500-1000`, `1000-2000`, `over-2000` or nothing;
+- `periodFrom` and `periodTo` are months from `"1"` to `"12"`, or `""`;
+- `highlight` has at most 140 characters; `photo` is empty, an uploaded image (`data:image/...`) or an `https://` address, at most 1.5 MB;
+- everything else the client sends (an `id`, a `user_id`...) is ignored: only the known fields are kept, already cleaned. On POST, the missing optional fields get their default value (`visited: false`, `rating: 0`, `type: city-break`...). A PATCH with no known field is refused.
+- All the errors of a request are sent together, joined by `; `.
+
+Other details:
+- The error messages are in the language of the site. `api.js` sends the language in the `Accept-Language` header, and `messages.js` answers in Romanian or English; curl, which sends no language, gets Romanian.
+- `express.json()` accepts up to 2 MB, because a photo uploaded from the form travels as text; the default 100 KB would refuse it. A body that is not valid JSON gets 400, and one that is too big gets 413, in the same `{ "error": "..." }` format.
+- CORS: the site runs on port 5173 and the API on 3001, which for the browser are two different origins. `cors()` in `app.js` allows the address in `CORS_ORIGIN` (by default `http://localhost:5173`; more addresses can be separated by commas). Opened from `http://127.0.0.1:5173`, the browser blocks the answers, because that is another origin.
+- `app.js` builds the app and `server.js` only starts it, so the app can also be used without taking a port.
+- The file `backend/data/destinations.json` is created at the first change and is not on GitHub (`backend/.gitignore`), so whoever clones the project starts from the six sample destinations. It is written to a temporary file first and then renamed over the old one, so a server stopped in the middle of a save does not leave a broken file. `node --watch` does not restart the server when the file changes, because it watches only the code.
+- In the frontend: `api.js` reads `body.error` from the answer and sends the language, `LanguageProvider` tells `api.js` the language, the message for a stopped server says to start `npm run dev` in `backend/`, and the About page has the stage 9 stamp. `db.json`, the `api` script and the `json-server` package were removed from `frontend/`.
+- Undo after a delete now adds the destination back with a new id, because the server never takes an id from the client.
+
+Checking the routes with curl (from Git Bash or WSL; in VS Code, `backend/requests.http` does the same with one click per request):
+```bash
+curl -s -w '  => %{http_code}\n' http://localhost:3001/destinations
+curl -s -w '  => %{http_code}\n' -X POST http://localhost:3001/destinations \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Milos, Greece","type":"beach","category":"Business","budget":"1000-2000"}'
+curl -s -w '  => %{http_code}\n' -X PATCH http://localhost:3001/destinations/7 \
+  -H "Content-Type: application/json" -d '{"visited":true,"rating":5}'
+curl -s -w '  => %{http_code}\n' -X POST http://localhost:3001/destinations \
+  -H "Content-Type: application/json" -d '{"title":""}'
+curl -s -w '  => %{http_code}\n' http://localhost:3001/destinations/999
+curl -s -w '  => %{http_code}\n' -X DELETE http://localhost:3001/destinations/7
+```
+Expected codes: 200, 201, 200, 400 with `{"error":"title (numele destinației) este obligatoriu"}`, 404 with `{"error":"Destinația nu există"}`, 204.
+
+### Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S9-R1 | `npm run dev` in `backend/` starts the API on 3001 | [package.json#L7-L10](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/backend/package.json#L7-L10), [server.js#L5-L9](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/backend/src/server.js#L5-L9), [app.js#L21-L23](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/backend/src/app.js#L21-L23) (`/health`) | `cd backend && npm install && npm run dev`, open http://localhost:3001/health |
+| S9-R2 | all five routes answer with the right codes | [destinations.js#L113-L156](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/backend/src/routes/destinations.js#L113-L156) | the curl commands in the Stage 9 section, or `backend/requests.http` |
+| S9-R3 | invalid data returns 400 with a clear message | [validation.js#L29-L122](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/backend/src/validation.js#L29-L122), [destinations.js#L125-L134](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/backend/src/routes/destinations.js#L125-L134) | POST with `{}` and with `{"title":""}` |
+| S9-R4 | React app works with json-server removed | [package.json](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/frontend/package.json), [api.js#L14-L27](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/frontend/src/api.js#L14-L27) | stop everything but `backend`, then add, tick and delete in the app |
+| S9-R5 | no CORS errors in the browser console | [app.js#L8-L14](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/backend/src/app.js#L8-L14) (cors) | open the console (F12) on http://localhost:5173 |
+| S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/README.md), [etapa-09.md](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/ai-log/etapa-09.md) | read |
+| S9-R7 | commit "Stage 9" pushed | [e2e3d6b](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/commit/e2e3d6b8ddf7985bae379670f52712339096cccf) | commit history |
