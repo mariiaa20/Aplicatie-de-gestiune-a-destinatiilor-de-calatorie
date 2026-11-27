@@ -130,7 +130,7 @@ export default function TravelGlobe({ destinations, onToggle, firstPage = 4 }) {
   const coords = useWikiCoordinates(destinations.map((d) => d.title));
 
   // Every destination that has a location: its point [lon, lat] and its country.
-  // lat and lon written in db.json win over the ones found on Wikipedia.
+  // lat and lon sent by the server (if a destination has them) win over the ones found on Wikipedia.
   const placed = useMemo(
     () =>
       destinations

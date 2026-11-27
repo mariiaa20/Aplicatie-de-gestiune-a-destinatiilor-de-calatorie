@@ -1,0 +1,64 @@
+# Cererile către API, gata de trimis cu extensia REST Client din VS Code:
+# deasupra fiecărei cereri apare „Send Request”. Serverul trebuie să fie pornit (npm run dev).
+# Pe Windows e mai simplu decât curl în PowerShell, unde ghilimelele se comportă altfel.
+
+@api = http://localhost:3001
+
+### Serverul merge? -> 200 { "status": "ok" }
+GET {{api}}/health
+
+### Toate destinațiile -> 200
+GET {{api}}/destinations
+
+### O destinație -> 200
+GET {{api}}/destinations/1
+
+### Adaugă o destinație -> 201, cu id dat de server (id-ul trimis aici e ignorat)
+POST {{api}}/destinations
+Content-Type: application/json
+
+{
+  "id": 999,
+  "title": "Milos, Greece",
+  "type": "beach",
+  "category": "Business",
+  "budget": "1000-2000",
+  "highlight": "Quiet coves and a slow ferry between the islands."
+}
+
+### Modifică doar câmpurile trimise -> 200
+PATCH {{api}}/destinations/7
+Content-Type: application/json
+
+{ "visited": true, "rating": 5 }
+
+### Șterge -> 204, fără corp
+DELETE {{api}}/destinations/7
+
+### Nu mai există -> 404 { "error": "Destinația nu există" }
+GET {{api}}/destinations/7
+
+### Titlu gol -> 400
+POST {{api}}/destinations
+Content-Type: application/json
+
+{ "title": "" }
+
+### Obiect gol -> 400
+POST {{api}}/destinations
+Content-Type: application/json
+
+{}
+
+### Mai multe greșeli deodată, cu mesajele în engleză -> 400
+POST {{api}}/destinations
+Content-Type: application/json
+Accept-Language: en
+
+{ "title": "123", "type": "desert", "rating": 9, "periodFrom": "13", "visited": "yes" }
+
+### Id care nu e număr -> 400
+GET {{api}}/destinations/abc
+
+### Adresă necunoscută -> 404 { "error": "Ruta nu există" }
+GET {{api}}/nimic

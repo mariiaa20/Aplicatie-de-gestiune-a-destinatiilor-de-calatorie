@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { LanguageContext } from "./LanguageContext.js";
+import { setApiLanguage } from "../api.js";
 import en from "./en.js";
 import ro from "./ro.js";
 
@@ -22,6 +23,10 @@ function startingLanguage() {
 // Învelește toată aplicația (vezi main.jsx), ca fiecare pagină să știe limba
 export default function LanguageProvider({ children }) {
   const [lang, setLangState] = useState(startingLanguage);
+
+  // api.js trimite limba serverului, ca mesajele de eroare să fie în limba paginii.
+  // Se face aici, la desenare, nu într-un efect: prima cerere pleacă înainte de efecte.
+  setApiLanguage(lang);
 
   // <html lang="ro">: cititoarele de ecran pronunță corect, iar browserul nu mai oferă traducerea
   useEffect(() => {

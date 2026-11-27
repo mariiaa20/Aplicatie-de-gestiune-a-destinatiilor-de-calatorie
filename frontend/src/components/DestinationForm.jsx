@@ -11,7 +11,7 @@ const TITLE_MAX = 100;
 const HIGHLIGHT_MAX = 140;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
-// The photo is saved in db.json as text, so it is shrunk first:
+// The photo is saved on the server as text, so it is shrunk first:
 // a phone photo of 4 MB becomes about 100 KB.
 function resizeImage(file, maxSide = 800) {
   return new Promise((resolve, reject) => {
@@ -203,7 +203,7 @@ export default function DestinationForm({ onAdd, existingTitles = [] }) {
             onChange={(e) => setCategory(e.target.value)}
             data-testid="form-category"
           >
-            {/* value rămâne "Vacation" / "Business", ca în db.json; doar textul se traduce */}
+            {/* value rămâne "Vacation" / "Business", ca pe server; doar textul se traduce */}
             {TRIP_CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {t.categories[c]}

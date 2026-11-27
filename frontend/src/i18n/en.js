@@ -53,9 +53,9 @@ export default {
   // ---------- ce se repetă pe mai multe pagini ----------
   common: {
     loadingList: "Loading destinations…",
-    // înainte și după <code>npm run api</code>
-    serverError: (error) => `Something went wrong with the server: ${error}. Is `,
-    serverErrorEnd: " running?",
+    // înainte și după <code>npm run dev</code>
+    serverError: (error) => `Something went wrong with the server: ${error}. Is the server in backend/ running (`,
+    serverErrorEnd: ")?",
     backToList: "Back to My Travel List",
     notSet: "Not set",
     anyBudget: "Any budget",
@@ -387,12 +387,13 @@ export default {
       6: ["Mock API", "json-server"],
       7: ["Forms", "validation, saving"],
       8: ["Routing", "pages, CSS Modules"],
-      9: ["Own backend", "Express"]
+      9: ["Own backend", "Express"],
+      10: ["Database", "MariaDB"]
     },
     comingSoon: "coming soon",
     madeWithTitle: "Made with",
     madeWith:
-      "React and Vite, React Router for the pages, CSS Modules for the styles, d3-geo and the world-atlas map for the globe, json-server for the data, the Wikipedia API for the photos, Open-Meteo for the weather and the Web Audio API for the clack of the departure board."
+      "React and Vite, React Router for the pages, CSS Modules for the styles, d3-geo and the world-atlas map for the globe, an Express server for the data, the Wikipedia API for the photos, Open-Meteo for the weather and the Web Audio API for the clack of the departure board."
   },
 
   intro: {

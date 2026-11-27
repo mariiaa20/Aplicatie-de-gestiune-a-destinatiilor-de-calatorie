@@ -1,0 +1,4 @@
+node_modules
+.env
+# destinațiile salvate de server (fiecare pornește de la cele de start)
+data/

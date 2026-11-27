@@ -16,21 +16,21 @@ Sample data used across all stages:
 2. Santorini, Greece — visited, Beach
 3. Banff National Park — planned, Mountain
 
-Since stage 6, the data lives in `frontend/db.json`, which also adds Lisbon, the Dolomites and Brussels.
+Stage 6 added Lisbon, the Dolomites and Brussels in `frontend/db.json`. Since stage 9 the six destinations are kept by the Express server in `backend/` (in its memory and in a JSON file for now, in MariaDB from stage 10), and `db.json` is gone.
 
 ## How to run
-The app needs two terminals, both in `frontend/`:
+The app needs two terminals, one for the server and one for the site:
 ```bash
-npm install
-npm run api   # terminal 1, http://localhost:3001
-npm run dev   # terminal 2, http://localhost:5173
+cd backend && npm install && npm run dev    # terminal 1, the API on http://localhost:3001
+cd frontend && npm install && npm run dev   # terminal 2, the site on http://localhost:5173
 ```
+The server saves the destinations in `backend/data/destinations.json`, so they stay after a restart. To start again from the six sample destinations, stop the server and delete that file.
 
 ## AI usage
 | Tool | Used for |
 |---|---|
 | ChatGPT / Gemini | README structure, data model, stages 1-4 |
-| Claude | Stage 5: state, delete, light and dark theme. Stage 6: loading data from json-server. Stage 7: form, validation, saving to the API, plus the pages, the travel globe and the passport look. Stage 8: layout and routes, detail page, CSS Modules |
+| Claude | Stage 5: state, delete, light and dark theme. Stage 6: loading data from json-server. Stage 7: form, validation, saving to the API, plus the pages, the travel globe and the passport look. Stage 8: layout and routes, detail page, CSS Modules. Stage 9: the Express server, validation, error messages |
 
 Details per stage: see the `ai-log/` folder.
 
@@ -43,7 +43,8 @@ Details per stage: see the `ai-log/` folder.
 - [x] Stage 6: data from a mock API
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
-- [ ] Stage 9: own backend with Express
+- [x] Stage 9: own backend with Express
+- [ ] Stage 10: MariaDB and full CRUD
 
 ## Stage 2: data logic
 Plain JavaScript, no DOM. `destinations.js` holds the array and the functions that read and change it. Results are printed in the browser console (F12).
@@ -219,3 +220,68 @@ Extra work in the same stage:
 - **English and Romanian.** The EN / RO buttons next to the theme switch change the language of the whole site, without reloading the page. All the texts are in two files with the same keys, `src/i18n/en.js` and `src/i18n/ro.js`. A small React context (`i18n/LanguageContext.js` and `i18n/LanguageProvider.jsx`) gives every component the texts of the chosen language through `useLanguage()`, for example `t.form.submit`. The choice is remembered in the browser; on a first visit the site follows the language of the browser. Months, budgets, the departure board, the boarding pass, the stats and the 40 ideas are translated too (Romanian plurals included: 1 destinație, 5 destinații, 20 de destinații), and the country names on the globe and in Stats come from the browser itself, with `Intl.DisplayNames`. The names of the places stay as they are written, because the photo on Wikipedia and the airport are looked up by them. What is saved in `db.json` does not depend on the language (`"Vacation"`, `"city-break"`, `"500-1000"`), so the data and the automated check stay the same.
 - **A broken page does not take the site down.** The pages loaded later (the globe, Where next?, Stats) are wrapped in an error boundary (`components/PageErrorBoundary.jsx`). If one cannot load, for example after the files changed while the site was open, or if it breaks, the menu still works and the page shows a short message, the technical reason and a Reload button, instead of a white screen.
 - **Pages of different heights turn cleanly.** The globe spread is much taller than the visited places. While a page turns, both spreads are as tall as the taller one, so nothing sticks out of the book; when the leaf has landed, the book slides to its new height. The back of the turning leaf is copied again halfway through, so it shows the finished page and not one that is still loading.
+
+## Stage 9: own backend
+json-server is gone. The API is an Express 5 server in `backend/`, with REST routes, server side validation, the right HTTP codes and CORS. The list is kept in the server's memory and, after every change, also written to `backend/data/destinations.json` (`src/store.js`), so nothing is lost when the server restarts; stage 10 moves it to MariaDB. The React app works as before: all its requests were already in `frontend/src/api.js`, so the components did not change.
+
+```
+backend/
+  .env.example         PORT=3001, CORS_ORIGIN=http://localhost:5173
+  .gitignore           node_modules, .env
+  package.json         "type": "module", npm start / npm run dev (node --watch)
+  requests.http        every request, ready to send with the REST Client extension of VS Code
+  src/
+    server.js          starts the server on PORT (3001)
+    store.js           reads and writes data/destinations.json
+    app.js             CORS, express.json(), /health, the routes, 404, the error handler
+    validation.js      what a destination may contain
+    messages.js        the error messages, in Romanian and in English
+    routes/
+      destinations.js  the five routes and the sample data
+```
+
+The routes:
+| Method and address | What it does | Answer |
+|---|---|---|
+| `GET /destinations` | all destinations | 200 |
+| `GET /destinations/:id` | one destination | 200, 400 if the id is not a number, 404 if it does not exist |
+| `POST /destinations` | adds a destination; the server gives the id | 201 with the new destination, 400 if the data is not valid |
+| `PATCH /destinations/:id` | changes only the fields sent (ticked, rating, period, budget...) | 200 with the whole destination, 400, 404 |
+| `DELETE /destinations/:id` | deletes it | 204 without a body, 404 |
+| `GET /health` | checks that the server is up | 200 `{ "status": "ok" }` |
+| anything else | | 404 `{ "error": "Ruta nu există" }` |
+
+Every error has the same shape, `{ "error": "..." }`, and the site shows that text: on `/destinations/999` the page says "The destination does not exist" instead of "Server error: 404".
+
+What the server checks (`validation.js`), because anyone can send anything with curl, without the form:
+- `title` is required, has at most 100 characters and at least one letter;
+- `visited` is `true` or `false`; `rating` is a whole number from 0 to 5;
+- `type`, `category` and `budget` only take the fixed values of the frontend (`constants.js` and `utils/travelOptions.js`): `city-break`, `beach`, `mountain`; `Vacation`, `Business`; `under-500`, `500-1000`, `1000-2000`, `over-2000` or nothing;
+- `periodFrom` and `periodTo` are months from `"1"` to `"12"`, or `""`;
+- `highlight` has at most 140 characters; `photo` is empty, an uploaded image (`data:image/...`) or an `https://` address, at most 1.5 MB;
+- everything else the client sends (an `id`, a `user_id`...) is ignored: only the known fields are kept, already cleaned. On POST, the missing optional fields get their default value (`visited: false`, `rating: 0`, `type: city-break`...). A PATCH with no known field is refused.
+- All the errors of a request are sent together, joined by `; `.
+
+Other details:
+- The error messages are in the language of the site. `api.js` sends the language in the `Accept-Language` header, and `messages.js` answers in Romanian or English; curl, which sends no language, gets Romanian.
+- `express.json()` accepts up to 2 MB, because a photo uploaded from the form travels as text; the default 100 KB would refuse it. A body that is not valid JSON gets 400, and one that is too big gets 413, in the same `{ "error": "..." }` format.
+- CORS: the site runs on port 5173 and the API on 3001, which for the browser are two different origins. `cors()` in `app.js` allows the address in `CORS_ORIGIN` (by default `http://localhost:5173`; more addresses can be separated by commas). Opened from `http://127.0.0.1:5173`, the browser blocks the answers, because that is another origin.
+- `app.js` builds the app and `server.js` only starts it, so the app can also be used without taking a port.
+- The file `backend/data/destinations.json` is created at the first change and is not on GitHub (`backend/.gitignore`), so whoever clones the project starts from the six sample destinations. It is written to a temporary file first and then renamed over the old one, so a server stopped in the middle of a save does not leave a broken file. `node --watch` does not restart the server when the file changes, because it watches only the code.
+- In the frontend: `api.js` reads `body.error` from the answer and sends the language, `LanguageProvider` tells `api.js` the language, the message for a stopped server says to start `npm run dev` in `backend/`, and the About page has the stage 9 stamp. `db.json`, the `api` script and the `json-server` package were removed from `frontend/`.
+- Undo after a delete now adds the destination back with a new id, because the server never takes an id from the client.
+
+Checking the routes with curl (from Git Bash or WSL; in VS Code, `backend/requests.http` does the same with one click per request):
+```bash
+curl -s -w '  => %{http_code}\n' http://localhost:3001/destinations
+curl -s -w '  => %{http_code}\n' -X POST http://localhost:3001/destinations \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Milos, Greece","type":"beach","category":"Business","budget":"1000-2000"}'
+curl -s -w '  => %{http_code}\n' -X PATCH http://localhost:3001/destinations/7 \
+  -H "Content-Type: application/json" -d '{"visited":true,"rating":5}'
+curl -s -w '  => %{http_code}\n' -X POST http://localhost:3001/destinations \
+  -H "Content-Type: application/json" -d '{"title":""}'
+curl -s -w '  => %{http_code}\n' http://localhost:3001/destinations/999
+curl -s -w '  => %{http_code}\n' -X DELETE http://localhost:3001/destinations/7
+```
+Expected codes: 200, 201, 200, 400 with `{"error":"title (numele destinației) este obligatoriu"}`, 404 with `{"error":"Destinația nu există"}`, 204.

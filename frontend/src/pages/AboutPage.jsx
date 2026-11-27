@@ -23,9 +23,10 @@ const ENTRIES = [
   { stage: 5, date: new Date(2026, 9, 27), shape: "oval" },
   { stage: 6, date: new Date(2026, 10, 2), shape: "round" },
   { stage: 7, date: new Date(2026, 10, 15), shape: "oval" },
-  { stage: 8, date: new Date(2026, 10, 16), shape: "box" }
+  { stage: 8, date: new Date(2026, 10, 16), shape: "box" },
+  { stage: 9, date: new Date(2026, 10, 24), shape: "round" }
 ];
-const NEXT_STAGE = 9;
+const NEXT_STAGE = 10;
 
 const SHAPES = { oval: styles.oval, box: styles.box, round: styles.round };
 const INKS = [styles.inkCity, styles.inkBeach, styles.inkMountain, styles.inkWine];
@@ -100,7 +101,7 @@ export default function AboutPage() {
                 key={entry.stage}
                 className={`${styles.stamp} ${SHAPES[entry.shape]} ${INKS[i % INKS.length]}`}
                 style={{
-                  "--tilt": `${[-8, 5, -3, 9, -11, 4, -6, 7][i]}deg`,
+                  "--tilt": `${[-8, 5, -3, 9, -11, 4, -6, 7, -4][i]}deg`,
                   "--stamp-delay": `${300 + i * 170}ms`
                 }}
               >

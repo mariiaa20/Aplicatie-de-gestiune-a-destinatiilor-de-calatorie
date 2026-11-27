@@ -119,8 +119,8 @@ export default {
   // ---------- ce se repetă pe mai multe pagini ----------
   common: {
     loadingList: "Se încarcă destinațiile…",
-    serverError: (error) => `A apărut o problemă cu serverul: ${error}. Ai pornit `,
-    serverErrorEnd: "?",
+    serverError: (error) => `A apărut o problemă cu serverul: ${error}. Ai pornit serverul din backend/ (`,
+    serverErrorEnd: ")?",
     backToList: "Înapoi la Lista mea",
     notSet: "Neales",
     anyBudget: "Orice buget",
@@ -453,12 +453,13 @@ export default {
       6: ["API simulat", "json-server"],
       7: ["Formulare", "validare, salvare"],
       8: ["Rutare", "pagini, CSS Modules"],
-      9: ["Backend propriu", "Express"]
+      9: ["Backend propriu", "Express"],
+      10: ["Bază de date", "MariaDB"]
     },
     comingSoon: "în curând",
     madeWithTitle: "Făcut cu",
     madeWith:
-      "React și Vite, React Router pentru pagini, CSS Modules pentru stiluri, d3-geo și harta world-atlas pentru glob, json-server pentru date, API-ul Wikipedia pentru fotografii, Open-Meteo pentru vreme și Web Audio API pentru clămpănitul panoului de plecări."
+      "React și Vite, React Router pentru pagini, CSS Modules pentru stiluri, d3-geo și harta world-atlas pentru glob, un server Express pentru date, API-ul Wikipedia pentru fotografii, Open-Meteo pentru vreme și Web Audio API pentru clămpănitul panoului de plecări."
   },
 
   intro: {

@@ -1,15 +1,26 @@
 // All HTTP requests live here; the components never call fetch directly.
-// In stage 9 the server changes by editing a single address.
+// Etapa 9: serverul e acum cel din backend/ (Express), pe aceeași adresă ca json-server,
+// așa că aici s-a schimbat doar citirea mesajului de eroare.
 export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
+
+// Limba site-ului, trimisă serverului ca să răspundă cu mesaje de eroare în aceeași limbă.
+// O setează LanguageProvider (i18n/LanguageProvider.jsx) de fiecare dată când se schimbă.
+let language = "en";
+export function setApiLanguage(lang) {
+  language = lang;
+}
 
 // Shared function: sends JSON and throws if the answer is not 2xx
 async function request(path, options = {}) {
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
-    headers: { "Content-Type": "application/json", ...options.headers },
+    headers: { "Content-Type": "application/json", "Accept-Language": language, ...options.headers },
   });
   if (!res.ok) {
-    throw new Error(`Server error: ${res.status}`);
+    // API-ul propriu răspunde cu { error: "..." }; dacă răspunsul nu are corp JSON,
+    // rămâne mesajul general cu codul HTTP
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Server error: ${res.status}`);
   }
   // 204 No Content has no body, and res.json() would throw on it
   return res.status === 204 ? null : res.json();
@@ -19,8 +30,8 @@ export function fetchDestinations() {
   return request("/destinations");
 }
 
-// Stage 8: one destination, for its detail page. A missing id answers 404,
-// and request() turns that into an error the page can show.
+// Stage 8: one destination, for its detail page. A missing id answers 404 with
+// { error: "Destinația nu există" }, and request() turns that into an error the page shows.
 export function fetchDestination(id) {
   return request(`/destinations/${id}`);
 }

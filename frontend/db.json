@@ -68,7 +68,7 @@
     {
       "id": 6,
       "title": "Brussels, Belgium",
-      "visited": false,
+      "visited": true,
       "type": "city-break",
       "category": "Business",
       "rating": 0,
@@ -77,6 +77,19 @@
       "budget": "under-500",
       "highlight": "EU institutions, Art Nouveau facades and a long lunch at the Grand-Place.",
       "photo": ""
+    },
+    {
+      "visited": true,
+      "rating": 0,
+      "title": "Crete, Greece",
+      "type": "beach",
+      "category": "Business",
+      "periodFrom": "5",
+      "periodTo": "6",
+      "budget": "1000-2000",
+      "highlight": "",
+      "photo": "",
+      "id": 7
     }
   ]
 }

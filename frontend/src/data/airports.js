@@ -49,7 +49,7 @@ export function airportLabel(airport, cities = {}) {
 }
 
 const AIRPORTS = {
-  // the destinations in db.json
+  // the sample destinations (backend/src/routes/destinations.js)
   "tokyo": { code: "HND", city: "Tokyo", name: "Haneda", country: "Japan", continent: "Asia" },
   "santorini": { code: "JTR", city: "Santorini", name: "Santorini", country: "Greece", continent: "Europe" },
   "banff national park": { code: "YYC", city: "Calgary", then: "1 h 30 by road to Banff", country: "Canada", continent: "North America" },
