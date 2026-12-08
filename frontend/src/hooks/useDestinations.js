@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   createDestination,
   deleteDestination,
+  fetchCategories,
   fetchDestinations,
   updateDestination
 } from "../api.js";
@@ -12,6 +13,8 @@ import {
 export default function useDestinations() {
   // The list starts empty, because the data comes from the server
   const [destinations, setDestinations] = useState([]);
+  // Etapa 10: categoriile din baza de date, pentru formularul de adăugare și de editare
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   // the last destination deleted, kept for a few seconds so it can be brought back
@@ -24,8 +27,12 @@ export default function useDestinations() {
     // load is declared inside, because the function given to useEffect cannot be async
     async function load() {
       try {
-        const data = await fetchDestinations();
-        if (!ignore) setDestinations(data);
+        // cele două cereri pleacă în paralel: una după alta, pagina s-ar încărca mai încet
+        const [data, categoryRows] = await Promise.all([fetchDestinations(), fetchCategories()]);
+        if (!ignore) {
+          setDestinations(data);
+          setCategories(categoryRows);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -72,6 +79,15 @@ export default function useDestinations() {
     }
   }
 
+  // Etapa 10: formularul de editare de pe pagina de detaliu. Spre deosebire de
+  // changeDestination, eroarea nu e prinsă aici: ajunge la formular, care o arată lângă câmpuri.
+  async function editDestination(id, changes) {
+    const updated = await updateDestination(id, changes);
+    setDestinations((prev) => prev.map((dest) => (dest.id === id ? updated : dest)));
+    setError(null);
+    return updated;
+  }
+
   // The current value is read from the list, because PATCH sends only { visited }
   function toggleVisited(id) {
     const dest = destinations.find((d) => d.id === id);
@@ -114,11 +130,13 @@ export default function useDestinations() {
 
   return {
     destinations,
+    categories,
     loading,
     error,
     addDestination,
     addSuggestion,
     changeDestination,
+    editDestination,
     toggleVisited,
     rateDestination,
     removeDestination,

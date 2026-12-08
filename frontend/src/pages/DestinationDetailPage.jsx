@@ -5,6 +5,7 @@ import { BUDGET_OPTIONS, formatPeriod } from "../utils/travelOptions.js";
 import { seasonCountdown } from "../utils/season.js";
 import { playStamp } from "../utils/flapSound.js";
 import DestinationPhoto from "../components/DestinationPhoto.jsx";
+import DestinationForm from "../components/DestinationForm.jsx";
 import StarRating from "../components/StarRating.jsx";
 import MonthWeather from "../components/MonthWeather.jsx";
 import { useLanguage } from "../i18n/LanguageContext.js";
@@ -48,15 +49,19 @@ function countdownText(destination, t) {
 // The data page of one destination, at /destinations/:id.
 // It asks the server for this destination only, so it also works after a refresh
 // or when the address is typed by hand. Its fields can be changed here too.
+// Etapa 10: „Modifică” deschide formularul de adăugare, refolosit cu valorile destinației
+// (Update din CRUD), iar „Șterge” cere confirmare.
 export default function DestinationDetailPage() {
   const { id } = useParams(); // always text, for example "3"
-  const { changeDestination, removeDestination } = useOutletContext();
+  const { destinations, categories, changeDestination, editDestination, removeDestination } =
+    useOutletContext();
   const navigate = useNavigate();
   const { t, lang } = useLanguage();
   const [destination, setDestination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [stamped, setStamped] = useState(false); // the stamp was just put on, so it falls
+  const [editing, setEditing] = useState(false); // fișa sau formularul de editare
 
   // runs again when the id in the address changes, for example with the browser's Back button
   useEffect(() => {
@@ -122,8 +127,18 @@ export default function DestinationDetailPage() {
     save({ visited: !destination.visited });
   }
 
-  // deleted on the server, then back to the list, where "Undo" waits for a few seconds
+  // Etapa 10: salvarea din formular (PATCH). O eroare rămâne în formular, lângă câmpuri;
+  // după salvare, fișa arată ce a întors serverul.
+  async function handleEdit(changes) {
+    const updated = await editDestination(destination.id, changes);
+    setDestination(updated);
+    setEditing(false);
+  }
+
+  // deleted on the server after a confirmation, then back to the list,
+  // where "Undo" waits for a few seconds
   async function handleDelete() {
+    if (!window.confirm(t.detail.confirmDelete(placeName(destination.title, lang)))) return;
     if (await removeDestination(destination.id)) navigate("/");
   }
 
@@ -136,6 +151,39 @@ export default function DestinationDetailPage() {
   ));
   // the weather of the month you want to go, or of next month if no period is set
   const weatherMonth = destination.periodFrom || String(((new Date().getMonth() + 1) % 12) + 1);
+
+  // data adăugării, din coloana created_at
+  const addedOn = destination.createdAt
+    ? new Date(destination.createdAt).toLocaleDateString(t.locale, {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      })
+    : null;
+
+  // Modul de editare: același formular ca la adăugare, pornit cu valorile destinației
+  if (editing) {
+    return (
+      <div className={styles.page}>
+        <section className={`card-box ${styles.detail} ${styles.editing}`} data-testid="detail">
+          <h2 className="card-title">{t.detail.editTitle}</h2>
+          <DestinationForm
+            categories={categories}
+            initial={destination}
+            onSubmit={handleEdit}
+            submitLabel={t.detail.save}
+            resetAfterSave={false}
+            showStatus
+            // numele celorlalte destinații; al ei poate rămâne la fel
+            existingTitles={destinations.filter((d) => d.id !== destination.id).map((d) => d.title)}
+          />
+          <button type="button" className={`btn btn-ghost ${styles.cancel}`} onClick={() => setEditing(false)}>
+            {t.detail.cancel}
+          </button>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.page}>
@@ -174,8 +222,18 @@ export default function DestinationDetailPage() {
               </div>
               <div>
                 <dt>{t.detail.category}</dt>
-                <dd>{t.categories[destination.category] || destination.category}</dd>
+                <dd>
+                  {destination.category
+                    ? t.categories[destination.category] || destination.category
+                    : t.detail.noCategory}
+                </dd>
               </div>
+              {addedOn && (
+                <div>
+                  <dt>{t.detail.added}</dt>
+                  <dd>{addedOn}</dd>
+                </div>
+              )}
               <div>
                 <dt>{t.detail.status}</dt>
                 <dd>{destination.visited ? t.common.visited : t.common.planned}</dd>
@@ -250,10 +308,18 @@ export default function DestinationDetailPage() {
           <button type="button" className="btn btn-primary" onClick={toggleVisited}>
             {destination.visited ? t.detail.markPlanned : t.detail.markVisited}
           </button>
+          <button type="button" className="btn btn-ghost" onClick={() => setEditing(true)} data-testid="detail-edit">
+            {t.detail.edit}
+          </button>
           <Link to="/globe" className="btn btn-ghost">
             {t.detail.onGlobe}
           </Link>
-          <button type="button" className={`btn btn-ghost ${styles.delete}`} onClick={handleDelete}>
+          <button
+            type="button"
+            className={`btn btn-ghost ${styles.delete}`}
+            onClick={handleDelete}
+            data-testid="detail-delete"
+          >
             {t.common.delete}
           </button>
         </div>

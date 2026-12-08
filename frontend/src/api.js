@@ -56,6 +56,11 @@ export function deleteDestination(id) {
   return request(`/destinations/${id}`, { method: "DELETE" });
 }
 
+// Etapa 10: categoriile din baza de date (tabela categorii), pentru select-ul din formular
+export function fetchCategories() {
+  return request("/categorii");
+}
+
 // Wikipedia, for the destination photos. It is another server, so these two
 // skip request(): a JSON header on a plain GET would add an extra CORS check.
 const WIKI_SUMMARY_URL = "https://en.wikipedia.org/api/rest_v1/page/summary/";

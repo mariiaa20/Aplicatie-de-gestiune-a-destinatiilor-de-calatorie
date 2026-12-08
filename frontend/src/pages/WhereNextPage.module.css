@@ -1,5 +1,5 @@
-/* Where next? O fișă de check-in pe hârtia pașaportului, dedesubt panoul de plecări
-   și biletul care iese din fanta lui. Panoul rămâne singurul lucru întunecat și mare. */
+/* Where next? În stânga, fișa de check-in pe hârtia pașaportului; în dreapta, panoul de
+   plecări, butonul și biletul care iese de sub panou. Pe ecrane mai înguste, unul sub altul. */
 .page {
   display: flex;
   flex-direction: column;
@@ -28,29 +28,45 @@
   color: rgba(230, 207, 159, 0.75);
 }
 
+/* ---------- Cele două coloane ale paginii ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+
+/* dreapta: panoul își potrivește mărimea literelor după lățimea coloanei
+   (--board-cell e folosit în DepartureBoard.module.css) */
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  container-type: inline-size;
+  --board-cell: clamp(11px, calc((100cqi - 120px) / 39.5), 24px);
+}
+
 /* ---------- Fișa de check-in ---------- */
 .checkin {
-  max-width: 1040px;
-  margin: 0 auto;
   padding: 0;
   overflow: hidden;
 }
 
-/* două coloane, despărțite de o linie punctată, ca biletul de cotorul lui */
+/* pașii, unul sub altul, despărțiți de o linie punctată, ca biletul de cotorul lui */
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
 }
 
 .column {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 28px 32px 26px;
+  padding: 26px 26px 24px;
 }
 
 .column + .column {
-  border-left: 1.5px dashed var(--rule);
+  border-top: 1.5px dashed var(--rule);
 }
 
 /* „1 Călătoria ta”: pașii fișei, în ordinea în care se completează */
@@ -79,8 +95,8 @@
 }
 
 .segment {
-  display: inline-flex;
-  align-self: flex-start;
+  display: flex;
+  align-self: stretch;
   padding: 3px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
@@ -89,15 +105,18 @@
 
 .segmentButton {
   display: inline-flex;
+  flex: 1;
   align-items: center;
-  gap: 8px;
-  padding: 7px 16px;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  white-space: nowrap;
   border: none;
   border-radius: 999px;
   background: transparent;
   color: var(--accent-text);
   font-family: var(--font-body);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
@@ -172,25 +191,21 @@
   box-shadow: 0 1px 0 0 var(--title-ink);
 }
 
-/* ---------- Jos pe fișă: sunetul și butonul mare ---------- */
-.footer {
-  position: relative;
+/* ---------- Sub panou: sunetul și butonul mare ---------- */
+.pickBar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px 20px;
-  padding: 20px 32px 24px;
-  border-top: 1.5px dashed var(--rule);
-  background: var(--sheet-inset);
+  justify-content: center;
+  gap: 14px 18px;
 }
 
 .soundToggle {
   padding: 7px 14px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid rgba(201, 166, 107, 0.4);
   border-radius: 999px;
   background: transparent;
-  color: var(--accent-text);
+  color: var(--foil-text);
   font-family: var(--font-body);
   font-size: 0.8rem;
   font-weight: 700;
@@ -198,17 +213,17 @@
 }
 
 .soundToggle:hover {
-  background: var(--chip-bg);
+  background: rgba(201, 166, 107, 0.1);
 }
 
+/* auriu pe piele, ca fila aleasă din meniu */
 .pickButton {
-  margin-left: auto;
   padding: 15px 34px;
   border: none;
   border-radius: 999px;
-  background: var(--btn-bg);
-  box-shadow: 0 12px 24px -14px rgba(46, 15, 22, 0.9);
-  color: var(--btn-ink);
+  background: var(--foil);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7);
+  color: var(--cover-deep);
   font-family: var(--font-body);
   font-size: 1rem;
   font-weight: 800;
@@ -218,7 +233,7 @@
 }
 
 .pickButton:hover {
-  background: var(--btn-bg-hover);
+  filter: brightness(1.08);
   transform: translateY(-1px);
 }
 
@@ -237,19 +252,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 6px 12px;
-  margin-left: auto;
-  color: var(--ink-soft);
-  font-size: 0.88rem;
-  text-align: right;
+  color: rgba(230, 207, 159, 0.8);
+  font-size: 0.9rem;
+  text-align: center;
 }
 
 .switch {
   padding: 0;
   border: none;
   background: none;
-  color: var(--title-ink);
+  color: var(--foil-text);
   font: inherit;
   font-weight: 700;
   text-decoration: underline;
@@ -257,17 +271,21 @@
   cursor: pointer;
 }
 
-.segmentButton:focus-visible,
+.segmentButton:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 .soundToggle:focus-visible,
 .pickButton:focus-visible,
 .switch:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid #f0dbab;
   outline-offset: 3px;
 }
 
 /* locurile care nu apar pe panou, sub el */
 .note {
-  margin-top: -12px;
+  margin-top: -8px;
   color: rgba(230, 207, 159, 0.6);
   font-size: 0.8rem;
   text-align: center;
@@ -276,7 +294,7 @@
 /* ---------- The pass slides out of the slot under the board ---------- */
 .slot {
   overflow: hidden;
-  padding: 4px 12px 40px;
+  padding: 4px 6px 40px;
 }
 
 .slot > * {
@@ -301,8 +319,30 @@
   }
 }
 
-/* ---------- Ecrane mai înguste: coloanele una sub alta ---------- */
-@media (max-width: 860px) {
+/* ---------- Ecrane mai înguste: fișa deasupra, panoul dedesubt ---------- */
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  /* fișa se întinde pe lățime: cei doi pași stau iar unul lângă altul */
+  .checkin {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+
+  .column + .column {
+    border-top: none;
+    border-left: 1.5px dashed var(--rule);
+  }
+}
+
+@media (max-width: 760px) {
   .columns {
     grid-template-columns: 1fr;
   }
@@ -318,8 +358,7 @@
     font-size: 2.1rem;
   }
 
-  .column,
-  .footer {
+  .column {
     padding-right: 18px;
     padding-left: 18px;
   }
@@ -328,23 +367,7 @@
     grid-template-columns: 1fr;
   }
 
-  .segment {
-    align-self: stretch;
-  }
-
-  .segmentButton {
-    flex: 1;
-    justify-content: center;
-    padding: 8px 10px;
-  }
-
   .pickButton {
     width: 100%;
-  }
-
-  .empty {
-    justify-content: flex-start;
-    margin-left: 0;
-    text-align: left;
   }
 }

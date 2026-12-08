@@ -57,8 +57,9 @@ export default {
   common: {
     loadingList: "Loading destinations…",
     // înainte și după <code>npm run dev</code>
-    serverError: (error) => `Something went wrong with the server: ${error}. Is the server in backend/ running (`,
-    serverErrorEnd: ")?",
+    serverError: (error) => `Something went wrong with the server: ${error}. Are the database (`,
+    serverErrorMiddle: ") and the server in backend/ (",
+    serverErrorEnd: ") running?",
     backToList: "Back to My Travel List",
     notSet: "Not set",
     anyBudget: "Any budget",
@@ -123,6 +124,9 @@ export default {
     upload: "Upload your own",
     remove: "Remove",
     submit: "Add destination",
+    // etapa 10: același formular, la editare
+    noCategory: "No category",
+    visited: "I have been there (visited)",
     errors: {
       required: "The destination name is required.",
       tooLong: (max) => `The name can have at most ${max} characters.`,
@@ -184,7 +188,15 @@ export default {
     stamp: "Visited",
     markPlanned: "Mark as planned",
     markVisited: "Mark as visited",
-    onGlobe: "See it on the globe"
+    onGlobe: "See it on the globe",
+    // etapa 10: editarea și ștergerea de pe fișă
+    noCategory: "No category",
+    added: "Added on",
+    edit: "Edit",
+    editTitle: "Edit the destination",
+    save: "Save changes",
+    cancel: "Cancel",
+    confirmDelete: (name) => `Delete "${name}" from your travel list?`
   },
 
   undo: {
@@ -422,12 +434,13 @@ export default {
       7: ["Forms", "validation, saving"],
       8: ["Routing", "pages, CSS Modules"],
       9: ["Own backend", "Express"],
-      10: ["Database", "MariaDB"]
+      10: ["Database", "MariaDB"],
+      11: ["Accounts", "login with JWT"]
     },
     comingSoon: "coming soon",
     madeWithTitle: "Made with",
     madeWith:
-      "React and Vite, React Router for the pages, CSS Modules for the styles, d3-geo and the world-atlas map for the globe, an Express server for the data, the Wikipedia API for the photos, Open-Meteo for the weather and the Web Audio API for the clack of the departure board."
+      "React and Vite, React Router for the pages, CSS Modules for the styles, d3-geo and the world-atlas map for the globe, an Express server with a MariaDB database for the data, the Wikipedia API for the photos, Open-Meteo for the weather and the Web Audio API for the clack of the departure board."
   },
 
   intro: {

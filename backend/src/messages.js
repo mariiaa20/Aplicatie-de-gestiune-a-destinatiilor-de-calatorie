@@ -22,7 +22,11 @@ const ro = {
   text: (field) => `${field} trebuie să fie text`,
   highlightTooLong: (max) => `highlight are cel mult ${max} de caractere`,
   photoInvalid: "photo trebuie să fie o imagine (data:image/...) sau o adresă https://",
-  photoTooLarge: "photo este prea mare (cel mult 1,5 MB)"
+  photoTooLarge: "photo este prea mare (cel mult 1,5 MB)",
+  // Etapa 10
+  categoryId: "categorie_id trebuie să fie un id valid sau null",
+  categoryMissing: "Categoria nu există",
+  databaseDown: "Baza de date nu răspunde. Pornește-o cu docker compose up -d"
 };
 
 const en = {
@@ -44,7 +48,11 @@ const en = {
   text: (field) => `${field} must be text`,
   highlightTooLong: (max) => `highlight has at most ${max} characters`,
   photoInvalid: "photo must be an image (data:image/...) or an https:// address",
-  photoTooLarge: "photo is too large (1.5 MB at most)"
+  photoTooLarge: "photo is too large (1.5 MB at most)",
+  // Stage 10
+  categoryId: "categorie_id must be a valid id or null",
+  categoryMissing: "The category does not exist",
+  databaseDown: "The database is not answering. Start it with docker compose up -d"
 };
 
 const MESSAGES = { ro, en };

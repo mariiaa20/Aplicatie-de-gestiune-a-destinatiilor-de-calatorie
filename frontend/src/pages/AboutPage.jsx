@@ -24,9 +24,10 @@ const ENTRIES = [
   { stage: 6, date: new Date(2026, 10, 2), shape: "round" },
   { stage: 7, date: new Date(2026, 10, 15), shape: "oval" },
   { stage: 8, date: new Date(2026, 10, 16), shape: "box" },
-  { stage: 9, date: new Date(2026, 10, 24), shape: "round" }
+  { stage: 9, date: new Date(2026, 10, 24), shape: "round" },
+  { stage: 10, date: new Date(2026, 11, 8), shape: "oval" }
 ];
-const NEXT_STAGE = 10;
+const NEXT_STAGE = 11;
 
 const SHAPES = { oval: styles.oval, box: styles.box, round: styles.round };
 const INKS = [styles.inkCity, styles.inkBeach, styles.inkMountain, styles.inkWine];

@@ -11,6 +11,7 @@ import styles from "./DestinationsPage.module.css";
 export default function DestinationsPage() {
   const {
     destinations,
+    categories,
     loading,
     error,
     addDestination,
@@ -29,7 +30,8 @@ export default function DestinationsPage() {
         <section className={`card-box ${styles.cardBoxForm}`}>
           <h2 className="card-title">{t.form.title}</h2>
           <DestinationForm
-            onAdd={addDestination}
+            categories={categories}
+            onSubmit={addDestination}
             existingTitles={destinations.map((d) => d.title)}
           />
         </section>

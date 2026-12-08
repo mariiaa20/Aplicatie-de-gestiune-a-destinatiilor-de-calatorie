@@ -16,21 +16,22 @@ Sample data used across all stages:
 2. Santorini, Greece — visited, Beach
 3. Banff National Park — planned, Mountain
 
-Stage 6 added Lisbon, the Dolomites and Brussels in `frontend/db.json`. Since stage 9 the six destinations are kept by the Express server in `backend/` (in its memory and in a JSON file for now, in MariaDB from stage 10), and `db.json` is gone.
+Stage 6 added Lisbon, the Dolomites and Brussels in `frontend/db.json`. Since stage 9 the destinations are kept by the Express server in `backend/`, and since stage 10 they live in a MariaDB database (`database/schema.sql`), with the six sample destinations inserted at the first start.
 
 ## How to run
-The app needs two terminals, one for the server and one for the site:
+The database runs in Docker (Docker Desktop on Windows), the server and the site in two terminals:
 ```bash
-cd backend && npm install && npm run dev    # terminal 1, the API on http://localhost:3001
-cd frontend && npm install && npm run dev   # terminal 2, the site on http://localhost:5173
+cp .env.example .env && docker compose up -d                      # the MariaDB database, from the project folder
+cd backend && cp .env.example .env && npm install && npm run dev  # terminal 1, the API on http://localhost:3001
+cd frontend && npm install && npm run dev                         # terminal 2, the site on http://localhost:5173
 ```
-The server saves the destinations in `backend/data/destinations.json`, so they stay after a restart. To start again from the six sample destinations, stop the server and delete that file.
+The destinations are saved in the database, so they stay after a restart of the server or of the computer. To start again from the six sample destinations: `docker compose down -v`, then `docker compose up -d`.
 
 ## AI usage
 | Tool | Used for |
 |---|---|
 | ChatGPT / Gemini | README structure, data model, stages 1-4 |
-| Claude | Stage 5: state, delete, light and dark theme. Stage 6: loading data from json-server. Stage 7: form, validation, saving to the API, plus the pages, the travel globe and the passport look. Stage 8: layout and routes, detail page, CSS Modules. Stage 9: the Express server, validation, error messages |
+| Claude | Stage 5: state, delete, light and dark theme. Stage 6: loading data from json-server. Stage 7: form, validation, saving to the API, plus the pages, the travel globe and the passport look. Stage 8: layout and routes, detail page, CSS Modules. Stage 9: the Express server, validation, error messages. Stage 10: the MariaDB schema, the SQL routes, Docker Compose |
 
 Details per stage: see the `ai-log/` folder.
 
@@ -44,7 +45,8 @@ Details per stage: see the `ai-log/` folder.
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 ## Stage 2: data logic
 Plain JavaScript, no DOM. `destinations.js` holds the array and the functions that read and change it. Results are printed in the browser console (F12).
@@ -298,3 +300,74 @@ Expected codes: 200, 201, 200, 400 with `{"error":"title (numele destinației) e
 | S9-R5 | no CORS errors in the browser console | [app.js#L8-L14](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/backend/src/app.js#L8-L14) (cors) | open the console (F12) on http://localhost:5173 |
 | S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/README.md), [etapa-09.md](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/e2e3d6b8ddf7985bae379670f52712339096cccf/ai-log/etapa-09.md) | read |
 | S9-R7 | commit "Stage 9" pushed | [e2e3d6b](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/commit/e2e3d6b8ddf7985bae379670f52712339096cccf) | commit history |
+
+## Stage 10: MariaDB and full CRUD
+MariaDB runs in Docker. Data lives in three tables, with foreign keys, parameterized queries and a JOIN that brings the category name with every destination. Editing is done on the detail page, so the CRUD is complete: add, list, edit, delete.
+
+```bash
+cp .env.example .env                  # next to docker-compose.yml, then change the passwords
+docker compose up -d                  # the database; the first start creates the tables
+cd backend && cp .env.example .env    # the same DB_* values as the .env above
+npm install && npm run dev
+```
+
+```
+docker-compose.yml     the db service (mariadb:11.4), port 3306, the data in the db_data volume, a healthcheck
+.env.example           DB_ROOT_PASSWORD, DB_NAME, DB_USER, DB_PASSWORD, DB_PORT for docker compose
+database/
+  schema.sql           the three tables, the two categories, the demo traveler and the six sample destinations
+backend/
+  .env.example         PORT, CORS_ORIGIN and DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
+  src/
+    db.js              the mysql2 connection pool
+    server.js          loads .env (dotenv), checks the database, then starts the API
+    validation.js      + categorie_id (an id or null)
+    routes/
+      destinations.js  the five routes, now with SQL and the JOIN
+      categorii.js     GET /categorii
+frontend/src/
+  api.js               + fetchCategories()
+  hooks/useDestinations.js   loads the destinations and the categories in parallel; + editDestination
+  components/DestinationForm.jsx   one form for adding and editing, with the categories from the database
+  pages/DestinationDetailPage.jsx  Edit (the same form, filled in) and Delete with a confirmation
+```
+
+The tables (`database/schema.sql`):
+| Table | Columns | Keys |
+|---|---|---|
+| `users` | id, nume, email, parola_hash, created_at | one demo traveler until stage 11 |
+| `categorii` | id, nume | Vacation, Business (the "Trip Category" relation of the data model) |
+| `destinations` | id, user_id, categorie_id, title, visited, type, rating, period_from, period_to, budget, highlight, photo, created_at | `user_id` → users (ON DELETE CASCADE), `categorie_id` → categorii (ON DELETE SET NULL) |
+
+`type` and `budget` are ENUMs with the same values as `validation.js` and `constants.js`, so the database itself refuses any other value. `visited` is a BOOLEAN, which MariaDB keeps as 0 or 1, so `mapDestination` turns it back into `true` or `false`. `photo` is MEDIUMTEXT, because an uploaded photo is bigger than the 64 KB of TEXT.
+
+How it works:
+- `docker-compose.yml` mounts the schema in `/docker-entrypoint-initdb.d/`, so it runs by itself on the first start, while the volume is empty. To run it again, and to go back to the test data: `docker compose down -v`, then `docker compose up -d`.
+- The app connects with its own user (`travel`), never with root. The passwords are in the two `.env` files, which are not on GitHub (`.gitignore`); only the `.env.example` files are.
+- Every query uses `?` for the values, so whatever the user writes stays text and never becomes a command (no SQL injection). In PATCH the column names come from a fixed list in the code (`COLUMNS`), never from the request.
+- `SELECT_DESTINATION` is the query with `LEFT JOIN categorii`, used for the list, the detail page and after every insert or update, so the answer always has the name of the category. LEFT keeps the destinations without a category.
+- The API keeps the field names of stage 9 (`periodFrom`, `visited`...) and adds `categorie_id`, `category` (the name, from the JOIN) and `createdAt`. A new destination can also be sent with `"category": "Vacation"`, as Get inspired and Where next? do; the server finds the id in `categorii`.
+- An id that does not exist in `categorii` breaks the foreign key; `app.js` turns that error (`ER_NO_REFERENCED_ROW_2`) into 400 "Categoria nu există", not 500.
+- At start the server checks the database (`SELECT 1`), with a few tries while the container is still starting. If it cannot connect, it stops with "Nu mă pot conecta la baza de date" and the command to start it. If the database stops later, the API answers 503.
+- Every query already has `AND user_id = ?`, with `DEMO_USER_ID = 1` for now. In stage 11 the id comes from the login token, so only that value changes.
+
+In the site:
+- The list and the cards show the category under each destination.
+- The add form has a select with the categories from `GET /categorii`, plus "No category". The values of a select are text, so `""` becomes `null` and the rest become numbers.
+- The detail page has Edit: the same form as on the list page, filled in with the destination, plus the Visited checkbox. Save sends a PATCH and the page shows what the server returned; Cancel goes back without sending anything. Delete asks for a confirmation, then goes back to the list, where Undo still works.
+- The detail page also shows the date the destination was added (`created_at`).
+- `data-testid`: `form-categorie_id` and `form-visited` in the form, `detail-edit` and `detail-delete` on the detail page. `tw.json` has `"categories": "categorii"` and `categorie_id` in the sample.
+
+Checking:
+```bash
+docker compose ps                                     # db should be "healthy"
+docker compose exec db mariadb -u travel -p travel -t \
+  -e "SELECT d.id, d.title, d.visited, c.nume AS categorie FROM destinations d LEFT JOIN categorii c ON c.id = d.categorie_id"
+curl -s -w '  -> %{http_code}\n' http://localhost:3001/categorii
+curl -s -w '  -> %{http_code}\n' -X POST http://localhost:3001/destinations \
+  -H "Content-Type: application/json" -d '{"title":"Lab","categorie_id":99}'                 # 400, Categoria nu există
+curl -s -w '  -> %{http_code}\n' -X POST http://localhost:3001/destinations \
+  -H "Content-Type: application/json" -d "{\"title\":\"x'); DROP TABLE destinations; --\"}"  # 201, saved as text
+curl -s -w '  -> %{http_code}\n' "http://localhost:3001/destinations/1%20OR%201=1"         # 400
+```
+Persistence: add a destination, stop the server (Ctrl + C) and start it again, then `docker compose down` and `docker compose up -d`: it is still there. After `docker compose down -v` and `up -d`, only the six sample destinations are back.

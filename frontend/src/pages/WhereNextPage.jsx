@@ -214,193 +214,197 @@ export default function WhereNextPage() {
       )}
       {error && <ServerError error={error} />}
 
-      {/* the check-in sheet: 1. the trip (where from, when, how much), 2. what kind of place */}
-      <section className={`card-box ${styles.checkin}`} aria-label={t.next.title}>
-        <div className={styles.columns}>
-          <div className={styles.column}>
-            <h3 className={styles.step}>
-              <span className="step-number">1</span>
-              {t.next.yourTrip}
-            </h3>
+      {/* left: the check-in sheet (1. your trip, 2. what kind of place); right: the board */}
+      <div className={styles.layout}>
+        <section className={`card-box ${styles.checkin}`} aria-label={t.next.title}>
+          <div className={styles.columns}>
+            <div className={styles.column}>
+              <h3 className={styles.step}>
+                <span className="step-number">1</span>
+                {t.next.yourTrip}
+              </h3>
 
-            <div className={styles.source}>
-              <span className={styles.label} id="pick-from">
-                {t.next.pickFrom}
-              </span>
-              <div className={styles.segment} role="group" aria-labelledby="pick-from">
-                <button
-                  type="button"
-                  className={styles.segmentButton}
-                  aria-pressed={source === "list"}
-                  onClick={() => changeSource("list")}
-                >
-                  {t.next.fromList} <span className={styles.count}>{planned}</span>
-                </button>
-                <button
-                  type="button"
-                  className={styles.segmentButton}
-                  aria-pressed={source === "anywhere"}
-                  onClick={() => changeSource("anywhere")}
-                >
-                  {t.next.anywhere} <span className={styles.count}>{planned + ideasLeft}</span>
-                </button>
+              <div className={styles.source}>
+                <span className={styles.label} id="pick-from">
+                  {t.next.pickFrom}
+                </span>
+                <div className={styles.segment} role="group" aria-labelledby="pick-from">
+                  <button
+                    type="button"
+                    className={styles.segmentButton}
+                    aria-pressed={source === "list"}
+                    onClick={() => changeSource("list")}
+                  >
+                    {t.next.fromList} <span className={styles.count}>{planned}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.segmentButton}
+                    aria-pressed={source === "anywhere"}
+                    onClick={() => changeSource("anywhere")}
+                  >
+                    {t.next.anywhere} <span className={styles.count}>{planned + ideasLeft}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className={styles.fields}>
+                <label className={`${styles.field} ${styles.wide}`}>
+                  <span className={styles.label}>{t.next.leavingFrom}</span>
+                  <select
+                    value={home.code}
+                    onChange={(e) => {
+                      setHomeCode(e.target.value);
+                      try {
+                        localStorage.setItem("tdm-home-airport", e.target.value);
+                      } catch {
+                        // private mode: the choice is just not remembered
+                      }
+                    }}
+                  >
+                    {ROMANIAN_AIRPORTS.map((airport) => (
+                      <option key={airport.code} value={airport.code}>
+                        {airport.via
+                          ? t.next.viaOption(
+                              airportLabel(airport, t.airports),
+                              airportLabel(departureOf(airport), t.airports)
+                            )
+                          : `${airportLabel(airport, t.airports)} (${airport.code})`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className={styles.field}>
+                  <span className={styles.label}>{t.next.when}</span>
+                  <select value={month} onChange={(e) => setMonth(e.target.value)}>
+                    <option value="">{t.common.anyMonth}</option>
+                    {t.months.map((name, index) => (
+                      <option key={index} value={String(index + 1)}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className={styles.field}>
+                  <span className={styles.label}>{t.common.budget}</span>
+                  <select value={budget} onChange={(e) => setBudget(e.target.value)}>
+                    <option value="">{t.common.anyBudget}</option>
+                    {BUDGET_OPTIONS.map((option) => (
+                      <option key={option.key} value={option.key}>
+                        {t.budgets[option.key].label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className={`${styles.field} ${styles.wide}`}>
+                  <span className={styles.label}>{t.next.passenger}</span>
+                  <input
+                    type="text"
+                    value={passenger}
+                    maxLength={24}
+                    placeholder={t.next.passengerPlaceholder}
+                    onChange={(e) => setPassenger(e.target.value)}
+                  />
+                </label>
               </div>
             </div>
 
-            <div className={styles.fields}>
-              <label className={`${styles.field} ${styles.wide}`}>
-                <span className={styles.label}>{t.next.leavingFrom}</span>
-                <select
-                  value={home.code}
-                  onChange={(e) => {
-                    setHomeCode(e.target.value);
-                    try {
-                      localStorage.setItem("tdm-home-airport", e.target.value);
-                    } catch {
-                      // private mode: the choice is just not remembered
-                    }
-                  }}
-                >
-                  {ROMANIAN_AIRPORTS.map((airport) => (
-                    <option key={airport.code} value={airport.code}>
-                      {airport.via
-                        ? t.next.viaOption(
-                            airportLabel(airport, t.airports),
-                            airportLabel(departureOf(airport), t.airports)
-                          )
-                        : `${airportLabel(airport, t.airports)} (${airport.code})`}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className={styles.field}>
-                <span className={styles.label}>{t.next.when}</span>
-                <select value={month} onChange={(e) => setMonth(e.target.value)}>
-                  <option value="">{t.common.anyMonth}</option>
-                  {t.months.map((name, index) => (
-                    <option key={index} value={String(index + 1)}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className={styles.field}>
-                <span className={styles.label}>{t.common.budget}</span>
-                <select value={budget} onChange={(e) => setBudget(e.target.value)}>
-                  <option value="">{t.common.anyBudget}</option>
-                  {BUDGET_OPTIONS.map((option) => (
-                    <option key={option.key} value={option.key}>
-                      {t.budgets[option.key].label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className={`${styles.field} ${styles.wide}`}>
-                <span className={styles.label}>{t.next.passenger}</span>
-                <input
-                  type="text"
-                  value={passenger}
-                  maxLength={24}
-                  placeholder={t.next.passengerPlaceholder}
-                  onChange={(e) => setPassenger(e.target.value)}
-                />
-              </label>
-            </div>
-          </div>
-
-          <div className={styles.column}>
-            <TastePicker
-              likeText={likeText}
-              liked={liked}
-              places={places}
-              tastes={tastes}
-              matching={ranked ? ranked.matches.length : pool.length}
-              onLikeChange={handleLikeChange}
-              onToggleTaste={toggleTaste}
-              onClear={clearTastes}
-            />
-          </div>
-        </div>
-
-        {/* under the perforation: the sound and the big button */}
-        <div className={styles.footer}>
-          <button
-            type="button"
-            className={styles.soundToggle}
-            aria-pressed={sound}
-            onClick={() => setSound(!sound)}
-          >
-            {sound ? t.next.soundOn : t.next.soundOff}
-          </button>
-
-          {loading ? null : pool.length > 0 && ranked && ranked.matches.length === 0 ? (
-            <p className={styles.empty}>{t.next.taste.noMatch}</p>
-          ) : pool.length === 0 ? (
-            <p className={styles.empty}>
-              {source === "list" ? t.next.emptyList : t.next.emptyAnywhere}
-              {source === "list" && (
-                <button type="button" className={styles.switch} onClick={() => changeSource("anywhere")}>
-                  {t.next.switchAnywhere}
-                </button>
-              )}
-            </p>
-          ) : (
-            <button
-              type="button"
-              className={styles.pickButton}
-              onClick={handlePick}
-              disabled={phase === "rolling"}
-            >
-              {phase === "rolling" ? t.next.picking : phase === "landed" ? t.next.again : t.next.pick}
-            </button>
-          )}
-        </div>
-      </section>
-
-      {!loading && (
-        <>
-          <DepartureBoard
-            rows={boardRows}
-            lines={LINES}
-            airport={`${airportLabel(departure, t.airports)} ${departure.code}`}
-            highlight={phase === "landed"}
-            rollKey={rolls}
-            sound={sound && phase === "rolling"}
-            onSettled={() => phase === "rolling" && setPhase("landed")}
-          />
-
-          {noAirport.length > 0 && (
-            <p className={styles.note}>
-              {t.next.noAirport}
-              {noAirport.map((d) => placeName(d.title, lang)).join(", ")}.
-            </p>
-          )}
-          {inRomania.length > 0 && (
-            <p className={styles.note}>
-              {t.next.inRomania}
-              {inRomania.map((d) => placeName(d.title, lang)).join(", ")}.
-            </p>
-          )}
-
-          {/* the pass comes out of the slot under the board once it has stopped */}
-          {phase === "landed" && trip && (
-            <div className={styles.slot} key={trip.title}>
-              <BoardingPass
-                trip={trip}
-                passenger={passenger}
-                boardingTime={rows[0]?.time}
-                onAdd={handleAdd}
-                saving={saving}
-                home={home}
-                reason={reasonText()}
+            <div className={styles.column}>
+              <TastePicker
+                likeText={likeText}
+                liked={liked}
+                places={places}
+                tastes={tastes}
+                matching={ranked ? ranked.matches.length : pool.length}
+                onLikeChange={handleLikeChange}
+                onToggleTaste={toggleTaste}
+                onClear={clearTastes}
               />
             </div>
+          </div>
+        </section>
+
+        {/* right: the departure board, the button and the pass */}
+        <div className={styles.stage}>
+          {!loading && (
+            <>
+              <DepartureBoard
+                rows={boardRows}
+                lines={LINES}
+                airport={`${airportLabel(departure, t.airports)} ${departure.code}`}
+                highlight={phase === "landed"}
+                rollKey={rolls}
+                sound={sound && phase === "rolling"}
+                onSettled={() => phase === "rolling" && setPhase("landed")}
+              />
+
+              {/* under the board: the sound and the big button */}
+              <div className={styles.pickBar}>
+                <button
+                  type="button"
+                  className={styles.soundToggle}
+                  aria-pressed={sound}
+                  onClick={() => setSound(!sound)}
+                >
+                  {sound ? t.next.soundOn : t.next.soundOff}
+                </button>
+                {pool.length > 0 && ranked && ranked.matches.length === 0 ? (
+                  <p className={styles.empty}>{t.next.taste.noMatch}</p>
+                ) : pool.length === 0 ? (
+                  <p className={styles.empty}>
+                    {source === "list" ? t.next.emptyList : t.next.emptyAnywhere}
+                    {source === "list" && (
+                      <button type="button" className={styles.switch} onClick={() => changeSource("anywhere")}>
+                        {t.next.switchAnywhere}
+                      </button>
+                    )}
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.pickButton}
+                    onClick={handlePick}
+                    disabled={phase === "rolling"}
+                  >
+                    {phase === "rolling" ? t.next.picking : phase === "landed" ? t.next.again : t.next.pick}
+                  </button>
+                )}
+              </div>
+
+              {noAirport.length > 0 && (
+                <p className={styles.note}>
+                  {t.next.noAirport}
+                  {noAirport.map((d) => placeName(d.title, lang)).join(", ")}.
+                </p>
+              )}
+              {inRomania.length > 0 && (
+                <p className={styles.note}>
+                  {t.next.inRomania}
+                  {inRomania.map((d) => placeName(d.title, lang)).join(", ")}.
+                </p>
+              )}
+
+              {/* the pass comes out of the slot under the board once it has stopped */}
+              {phase === "landed" && trip && (
+                <div className={styles.slot} key={trip.title}>
+                  <BoardingPass
+                    trip={trip}
+                    passenger={passenger}
+                    boardingTime={rows[0]?.time}
+                    onAdd={handleAdd}
+                    saving={saving}
+                    home={home}
+                    reason={reasonText()}
+                  />
+                </div>
+              )}
+            </>
           )}
-        </>
-      )}
+        </div>
+      </div>
     </div>
   );
 }

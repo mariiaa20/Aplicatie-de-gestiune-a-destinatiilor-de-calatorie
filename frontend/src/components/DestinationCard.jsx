@@ -35,7 +35,10 @@ export default function DestinationCard({ destination, onToggle, onDelete, onRat
                 {placeName(title, lang)}
               </Link>
             </h3>
-            <p className={styles.destinationCategory}>{t.categories[category] || category}</p>
+            {/* Etapa 10: numele categoriei, adus prin JOIN; o destinație poate să nu aibă */}
+            {category && (
+              <p className={styles.destinationCategory}>{t.categories[category] || category}</p>
+            )}
 
             <div className={styles.cardMeta}>
               <span className={`badge badge-${type}`}>{t.types[type] || type}</span>

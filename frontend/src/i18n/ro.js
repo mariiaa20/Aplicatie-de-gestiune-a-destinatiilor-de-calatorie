@@ -162,7 +162,8 @@ export default {
   // ---------- ce se repetă pe mai multe pagini ----------
   common: {
     loadingList: "Se încarcă destinațiile…",
-    serverError: (error) => `A apărut o problemă cu serverul: ${error}. Ai pornit serverul din backend/ (`,
+    serverError: (error) => `A apărut o problemă cu serverul: ${error}. Ai pornit baza de date (`,
+    serverErrorMiddle: ") și serverul din backend/ (",
     serverErrorEnd: ")?",
     backToList: "Înapoi la Lista mea",
     notSet: "Neales",
@@ -228,6 +229,9 @@ export default {
     upload: "Încarcă una proprie",
     remove: "Elimină",
     submit: "Adaugă destinația",
+    // etapa 10: același formular, la editare
+    noCategory: "Fără categorie",
+    visited: "Am fost acolo (vizitată)",
     errors: {
       required: "Numele destinației este obligatoriu.",
       tooLong: (max) => `Numele poate avea cel mult ${max} de caractere.`,
@@ -290,7 +294,15 @@ export default {
     stamp: "Vizitat",
     markPlanned: "Marchează ca planificată",
     markVisited: "Marchează ca vizitată",
-    onGlobe: "Vezi-o pe glob"
+    onGlobe: "Vezi-o pe glob",
+    // etapa 10: editarea și ștergerea de pe fișă
+    noCategory: "Fără categorie",
+    added: "Adăugată pe",
+    edit: "Modifică",
+    editTitle: "Modifică destinația",
+    save: "Salvează",
+    cancel: "Renunță",
+    confirmDelete: (name) => `Ștergi „${name}” din lista de călătorii?`
   },
 
   undo: {
@@ -527,12 +539,13 @@ export default {
       7: ["Formulare", "validare, salvare"],
       8: ["Rutare", "pagini, CSS Modules"],
       9: ["Backend propriu", "Express"],
-      10: ["Bază de date", "MariaDB"]
+      10: ["Bază de date", "MariaDB"],
+      11: ["Conturi", "autentificare cu JWT"]
     },
     comingSoon: "în curând",
     madeWithTitle: "Făcut cu",
     madeWith:
-      "React și Vite, React Router pentru pagini, CSS Modules pentru stiluri, d3-geo și harta world-atlas pentru glob, un server Express pentru date, API-ul Wikipedia pentru fotografii, Open-Meteo pentru vreme și Web Audio API pentru clămpănitul panoului de plecări."
+      "React și Vite, React Router pentru pagini, CSS Modules pentru stiluri, d3-geo și harta world-atlas pentru glob, un server Express cu o bază de date MariaDB pentru date, API-ul Wikipedia pentru fotografii, Open-Meteo pentru vreme și Web Audio API pentru clămpănitul panoului de plecări."
   },
 
   intro: {

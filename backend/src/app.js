@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import destinationsRouter from "./routes/destinations.js";
+import categoriesRouter from "./routes/categorii.js";
 import { messagesFor } from "./messages.js";
 
 const app = express();
@@ -23,6 +24,8 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/destinations", destinationsRouter);
+// Etapa 10: a doua tabelă, pentru select-ul din formular (cheia "categories" din tw.json)
+app.use("/categorii", categoriesRouter);
 
 // Orice altă adresă: 404, în același format { error: "..." }
 app.use((req, res) => {
@@ -37,6 +40,12 @@ app.use((err, req, res, next) => {
   // JSON stricat sau cerere prea mare: e vina cererii, nu a serverului
   if (err.type === "entity.parse.failed") return res.status(400).json({ error: t.invalidJson });
   if (err.type === "entity.too.large") return res.status(413).json({ error: t.tooLarge });
+  // Cheie străină invalidă: un categorie_id care nu există în tabela categorii
+  if (err.code === "ER_NO_REFERENCED_ROW_2") return res.status(400).json({ error: t.categoryMissing });
+  // MariaDB oprită în timp ce serverul merge: 503, cu un mesaj care spune ce să faci
+  if (["ECONNREFUSED", "PROTOCOL_CONNECTION_LOST", "ETIMEDOUT"].includes(err.code)) {
+    return res.status(503).json({ error: t.databaseDown });
+  }
   console.error(err);
   const status = err.status || 500;
   res.status(status).json({ error: status === 500 ? t.internal : err.message });

@@ -1,4 +1,4 @@
 node_modules
 .env
-# destinațiile salvate de server (fiecare pornește de la cele de start)
+# fișierul din etapa 9 (store.js), nefolosit de la etapa 10
 data/

@@ -1,157 +1,152 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, validateDestination } from "../validation.js";
 import { messagesFor } from "../messages.js";
-import { loadDestinations, saveDestinations } from "../store.js";
 
 const router = Router();
 
-// Destinațiile de start: cele 6 de exemplu care stăteau până acum în frontend/db.json
-// (Tokyo și Banff planificate, ca în README).
-const START = [
-  {
-    id: 1,
-    title: "Tokyo, Japan",
-    visited: false,
-    type: "city-break",
-    category: "Vacation",
-    rating: 0,
-    periodFrom: "4",
-    periodTo: "",
-    budget: "over-2000",
-    highlight: "Temples, street food and neon nights, with cherry blossoms in spring.",
-    photo: ""
-  },
-  {
-    id: 2,
-    title: "Santorini, Greece",
-    visited: true,
-    type: "beach",
-    category: "Vacation",
-    rating: 4,
-    periodFrom: "",
-    periodTo: "",
-    budget: "500-1000",
-    highlight: "Whitewashed villages and caldera sunsets in Oia.",
-    photo: ""
-  },
-  {
-    id: 3,
-    title: "Banff National Park",
-    visited: false,
-    type: "mountain",
-    category: "Vacation",
-    rating: 0,
-    periodFrom: "6",
-    periodTo: "8",
-    budget: "1000-2000",
-    highlight: "Turquoise lakes and Rocky Mountain trails, with skiing in winter.",
-    photo: ""
-  },
-  {
-    id: 4,
-    title: "Lisbon, Portugal",
-    visited: true,
-    type: "city-break",
-    category: "Vacation",
-    rating: 5,
-    periodFrom: "9",
-    periodTo: "10",
-    budget: "500-1000",
-    highlight: "Tiled streets, tram rides and sunset viewpoints.",
-    photo: ""
-  },
-  {
-    id: 5,
-    title: "Dolomites, Italy",
-    visited: false,
-    type: "mountain",
-    category: "Vacation",
-    rating: 0,
-    periodFrom: "7",
-    periodTo: "9",
-    budget: "500-1000",
-    highlight: "Jagged peaks, mountain huts and alpine lakes.",
-    photo: ""
-  },
-  {
-    id: 6,
-    title: "Brussels, Belgium",
-    visited: false,
-    type: "city-break",
-    category: "Business",
-    rating: 0,
-    periodFrom: "3",
-    periodTo: "",
-    budget: "under-500",
-    highlight: "EU institutions, Art Nouveau facades and a long lunch at the Grand-Place.",
-    photo: ""
-  }
-];
+// Etapa 10: încă nu există conturi, așa că toate destinațiile sunt ale utilizatorului demo.
+// Interogările au deja AND user_id = ?, ca la etapa 11 să se schimbe doar de unde vine id-ul.
+const DEMO_USER_ID = 1;
 
-// Etapa 9: lista stă în memoria serverului, iar după fiecare schimbare e scrisă și în
-// backend/data/destinations.json (store.js), ca să nu se piardă la repornire.
-// Etapa 10 le mută în MariaDB.
-const destinations = loadDestinations(START);
-let nextId = Math.max(0, ...destinations.map((d) => d.id)) + 1;
+// LEFT JOIN cu categorii, ca răspunsul să aibă și numele categoriei ("Vacation"); LEFT
+// păstrează și destinațiile fără categorie (cu null). Interogarea e refolosită la listă, la
+// detaliu și după inserare sau modificare, deci răspunsul are mereu numele categoriei.
+// Coloanele cu două cuvinte primesc numele din API (periodFrom), ca frontendul să le găsească.
+const SELECT_DESTINATION = `
+  SELECT d.id, d.title, d.visited, d.type, d.categorie_id, c.nume AS category, d.rating,
+         d.period_from AS periodFrom, d.period_to AS periodTo,
+         d.budget, d.highlight, d.photo, d.created_at AS createdAt
+  FROM destinations d
+  LEFT JOIN categorii c ON c.id = d.categorie_id
+`;
 
-// Validează :id și găsește destinația, sau răspunde cu 400 / 404 și întoarce -1
-function findIndex(req, res) {
+// Câmpul din API -> coloana din tabel
+const COLUMNS = {
+  title: "title",
+  categorie_id: "categorie_id",
+  visited: "visited",
+  type: "type",
+  rating: "rating",
+  periodFrom: "period_from",
+  periodTo: "period_to",
+  budget: "budget",
+  highlight: "highlight",
+  photo: "photo"
+};
+
+// Categoria trimisă după nume ("Vacation"): baza de date îi găsește id-ul
+const CATEGORY_BY_NAME = "(SELECT id FROM categorii WHERE nume = ?)";
+
+// MariaDB întoarce BOOLEAN ca 0 sau 1; frontendul așteaptă true sau false
+function mapDestination(row) {
+  return { ...row, visited: Boolean(row.visited), rating: Number(row.rating) };
+}
+
+async function getDestination(id, userId) {
+  const [rows] = await pool.query(`${SELECT_DESTINATION} WHERE d.id = ? AND d.user_id = ?`, [
+    id,
+    userId
+  ]);
+  return rows.length ? mapDestination(rows[0]) : null;
+}
+
+// Validează :id și încarcă destinația, sau răspunde cu 400 / 404 și întoarce null
+async function loadDestination(req, res) {
   const t = messagesFor(req);
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: t.invalidId });
-    return -1;
+    return null;
   }
-  const index = destinations.findIndex((d) => d.id === id);
-  if (index === -1) {
+  const destination = await getDestination(id, DEMO_USER_ID);
+  if (!destination) {
     res.status(404).json({ error: t.notFound });
+    return null;
   }
-  return index;
+  return destination;
 }
 
-// GET /destinations: toate destinațiile
-router.get("/", (req, res) => {
-  res.json(destinations);
+// GET /destinations: toate destinațiile, în ordinea în care au fost adăugate
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(`${SELECT_DESTINATION} WHERE d.user_id = ? ORDER BY d.id`, [
+    DEMO_USER_ID
+  ]);
+  res.json(rows.map(mapDestination));
 });
 
 // GET /destinations/:id: una singură, pentru pagina ei
-router.get("/:id", (req, res) => {
-  const index = findIndex(req, res);
-  if (index === -1) return;
-  res.json(destinations[index]);
+router.get("/:id", async (req, res) => {
+  const destination = await loadDestination(req, res);
+  if (destination) res.json(destination);
 });
 
-// POST /destinations: o destinație nouă; id-ul îl dă serverul
-router.post("/", (req, res) => {
+// POST /destinations: o destinație nouă; id-ul îl dă baza de date (AUTO_INCREMENT)
+router.post("/", async (req, res) => {
   const { errors, data } = validateDestination(req.body ?? {}, { t: messagesFor(req) });
   if (errors.length > 0) {
     return res.status(400).json({ error: errors.join("; ") });
   }
-  const destination = { id: nextId++, ...data };
-  destinations.push(destination);
-  saveDestinations(destinations);
-  res.status(201).json(destination);
+  // Semnele de întrebare țin datele în afara textului SQL: fără SQL injection.
+  // Singurul text adăugat în SQL e CATEGORY_BY_NAME, scris de noi, nu venit din cerere.
+  const byName = data.categoryName !== undefined;
+  const [result] = await pool.query(
+    `INSERT INTO destinations
+       (user_id, categorie_id, title, visited, type, rating, period_from, period_to, budget, highlight, photo)
+     VALUES (?, ${byName ? CATEGORY_BY_NAME : "?"}, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      DEMO_USER_ID,
+      byName ? data.categoryName : data.categorie_id,
+      data.title,
+      data.visited,
+      data.type,
+      data.rating,
+      data.periodFrom,
+      data.periodTo,
+      data.budget,
+      data.highlight,
+      data.photo
+    ]
+  );
+  res.status(201).json(await getDestination(result.insertId, DEMO_USER_ID));
 });
 
 // PATCH /destinations/:id: modificare parțială (bifat, notă, perioadă, buget...)
-router.patch("/:id", (req, res) => {
-  const index = findIndex(req, res);
-  if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+  const destination = await loadDestination(req, res);
+  if (!destination) return;
   const { errors, data } = validateDestination(req.body ?? {}, { partial: true, t: messagesFor(req) });
   if (errors.length > 0) {
     return res.status(400).json({ error: errors.join("; ") });
   }
-  destinations[index] = { ...destinations[index], ...data };
-  saveDestinations(destinations);
-  res.json(destinations[index]);
+  // Doar câmpurile acceptate de validateDestination ajung în SQL. Numele coloanelor vin
+  // din COLUMNS, scris de noi, niciodată din cerere; valorile merg tot prin semne de întrebare.
+  const sets = [];
+  const values = [];
+  for (const [field, value] of Object.entries(data)) {
+    if (field === "categoryName") {
+      sets.push(`categorie_id = ${CATEGORY_BY_NAME}`);
+    } else {
+      sets.push(`${COLUMNS[field]} = ?`);
+    }
+    values.push(value);
+  }
+  await pool.query(`UPDATE destinations SET ${sets.join(", ")} WHERE id = ? AND user_id = ?`, [
+    ...values,
+    destination.id,
+    DEMO_USER_ID
+  ]);
+  res.json(await getDestination(destination.id, DEMO_USER_ID));
 });
 
 // DELETE /destinations/:id: 204, fără corp în răspuns
-router.delete("/:id", (req, res) => {
-  const index = findIndex(req, res);
-  if (index === -1) return;
-  destinations.splice(index, 1);
-  saveDestinations(destinations);
+router.delete("/:id", async (req, res) => {
+  const destination = await loadDestination(req, res);
+  if (!destination) return;
+  await pool.query("DELETE FROM destinations WHERE id = ? AND user_id = ?", [
+    destination.id,
+    DEMO_USER_ID
+  ]);
   res.status(204).end();
 });
 

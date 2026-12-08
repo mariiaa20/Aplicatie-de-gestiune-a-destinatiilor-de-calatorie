@@ -11,9 +11,14 @@ import { useLanguage } from "../i18n/LanguageContext.js";
 import { highlightText, placeName } from "../i18n/places.js";
 import styles from "./DestinationsTable.module.css";
 
-// "Jun – Aug · €1–2k" shown under the destination name, in the chosen language (t)
+// "Vacation · Jun – Aug · €1–2k" shown under the destination name, in the chosen language (t).
+// Etapa 10: categoria vine din tabela categorii, prin JOIN; fără categorie, lipsește.
 const getMeta = (item, t) =>
-  [formatPeriod(item.periodFrom, item.periodTo, t.months), t.budgets[item.budget]?.short]
+  [
+    item.category && (t.categories[item.category] || item.category),
+    formatPeriod(item.periodFrom, item.periodTo, t.months),
+    t.budgets[item.budget]?.short
+  ]
     .filter(Boolean)
     .join(" · ");
 

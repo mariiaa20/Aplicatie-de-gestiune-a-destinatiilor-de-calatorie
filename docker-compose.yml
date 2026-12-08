@@ -1,0 +1,35 @@
+# Baza de date MariaDB pentru dezvoltare.
+#   Pornire:  docker compose up -d
+#   Oprire:   docker compose down       (datele rămân în volumul db_data)
+#   Resetare: docker compose down -v    (șterge datele; la pornire schema.sql rulează din nou)
+# Parolele stau în .env, lângă acest fișier (cp .env.example .env). Fără .env se folosesc
+# valorile de rezervă de după ":-", aceleași ca în .env.example și în backend/.env.example.
+services:
+  db:
+    image: mariadb:11.4
+    container_name: travel-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_schimba_ma}
+      # creează la prima pornire baza și utilizatorul aplicației; codul nu folosește root
+      MARIADB_DATABASE: ${DB_NAME:-travel}
+      MARIADB_USER: ${DB_USER:-travel}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-travel_schimba_ma}
+    ports:
+      # backendul găsește baza la localhost:3306
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      # datele rămân aici între reporniri
+      - db_data:/var/lib/mysql
+      # rulează o singură dată, la prima pornire, cât timp volumul e gol
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    # „healthy” abia când baza primește conexiuni
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  db_data:

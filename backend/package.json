@@ -1,6 +1,6 @@
 {
   "name": "travel-destinations-backend",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "main": "src/server.js",
@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "cors": "^2.8.6",
-    "express": "^5.2.1"
+    "dotenv": "^17.2.0",
+    "express": "^5.2.1",
+    "mysql2": "^3.14.0"
   }
 }

@@ -4,8 +4,9 @@
   "done": "visited",
   "sample": {
     "type": "beach",
-    "category": "Business",
+    "categorie_id": 2,
     "budget": "1000-2000",
     "highlight": "Quiet coves and a slow ferry between the islands."
-  }
+  },
+  "categories": "categorii"
 }

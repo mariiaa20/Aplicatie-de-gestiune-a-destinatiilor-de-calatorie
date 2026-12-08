@@ -1,11 +1,14 @@
 # Cererile către API, gata de trimis cu extensia REST Client din VS Code:
-# deasupra fiecărei cereri apare „Send Request”. Serverul trebuie să fie pornit (npm run dev).
+# deasupra fiecărei cereri apare „Send Request”. Serverul trebuie să fie pornit (docker compose up -d, apoi npm run dev).
 # Pe Windows e mai simplu decât curl în PowerShell, unde ghilimelele se comportă altfel.
 
 @api = http://localhost:3001
 
 ### Serverul merge? -> 200 { "status": "ok" }
 GET {{api}}/health
+
+### Categoriile din baza de date -> 200 [{ id, nume }]
+GET {{api}}/categorii
 
 ### Toate destinațiile -> 200
 GET {{api}}/destinations
@@ -21,7 +24,7 @@ Content-Type: application/json
   "id": 999,
   "title": "Milos, Greece",
   "type": "beach",
-  "category": "Business",
+  "categorie_id": 2,
   "budget": "1000-2000",
   "highlight": "Quiet coves and a slow ferry between the islands."
 }
@@ -57,8 +60,23 @@ Accept-Language: en
 
 { "title": "123", "type": "desert", "rating": 9, "periodFrom": "13", "visited": "yes" }
 
+### Categorie care nu există -> 400 { "error": "Categoria nu există" }
+POST {{api}}/destinations
+Content-Type: application/json
+
+{ "title": "Lab", "categorie_id": 99 }
+
+### Un titlu care conține o comandă SQL -> 201, salvat ca text; tabela rămâne
+POST {{api}}/destinations
+Content-Type: application/json
+
+{ "title": "x'); DROP TABLE destinations; --" }
+
 ### Id care nu e număr -> 400
 GET {{api}}/destinations/abc
+
+### SQL în adresă -> 400, nu 200
+GET {{api}}/destinations/1%20OR%201=1
 
 ### Adresă necunoscută -> 404 { "error": "Ruta nu există" }
 GET {{api}}/nimic

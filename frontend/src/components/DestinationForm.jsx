@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useWikiPhoto } from "../hooks/useWikiPhoto.js";
 import { BUDGET_OPTIONS } from "../utils/travelOptions.js";
-import { LOCATION_TYPES, TRIP_CATEGORIES } from "../constants.js";
+import { LOCATION_TYPES } from "../constants.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
 import styles from "./DestinationForm.module.css";
 // the preview uses the same frame as the photos in the rest of the app
@@ -34,23 +34,57 @@ function resizeImage(file, maxSide = 800) {
   });
 }
 
-// Controlled form: React state is the source of truth for every field
-export default function DestinationForm({ onAdd, existingTitles = [] }) {
+// Valorile unui formular gol. categorie_id: undefined înseamnă „prima categorie din listă”,
+// pentru că lista de categorii vine de la server după ce formularul apare deja.
+const EMPTY = {
+  title: "",
+  type: LOCATION_TYPES[0].value,
+  categorie_id: undefined,
+  periodFrom: "",
+  periodTo: "",
+  budget: "",
+  highlight: "",
+  photo: "",
+  visited: false
+};
+
+// Controlled form: React state is the source of truth for every field.
+// Etapa 10: același formular adaugă (pagina cu lista) și modifică (pagina de detaliu).
+//   categories      rândurile din GET /categorii, pentru select
+//   initial         valorile de pornire; la editare, destinația însăși
+//   onSubmit        primește datele curățate și le salvează (POST sau PATCH)
+//   submitLabel     textul butonului ("Add destination" / "Save changes")
+//   resetAfterSave  golește câmpurile după salvare (doar la adăugare)
+//   showStatus      arată și bifa „Visited” (doar la editare)
+//   existingTitles  numele deja în listă, ca același loc să nu apară de două ori
+export default function DestinationForm({
+  categories = [],
+  initial = EMPTY,
+  onSubmit,
+  submitLabel,
+  resetAfterSave = true,
+  showStatus = false,
+  existingTitles = []
+}) {
   const { t } = useLanguage();
   const errors = t.form.errors;
-  const [title, setTitle] = useState("");
-  const [type, setType] = useState(LOCATION_TYPES[0].value);
-  const [category, setCategory] = useState(TRIP_CATEGORIES[0]);
-  const [periodFrom, setPeriodFrom] = useState("");
-  const [periodTo, setPeriodTo] = useState("");
-  const [budget, setBudget] = useState("");
-  const [highlight, setHighlight] = useState("");
-  const [uploadedPhoto, setUploadedPhoto] = useState("");
+  const [title, setTitle] = useState(initial.title);
+  const [type, setType] = useState(initial.type);
+  const [categoryId, setCategoryId] = useState(initial.categorie_id);
+  const [periodFrom, setPeriodFrom] = useState(initial.periodFrom || "");
+  const [periodTo, setPeriodTo] = useState(initial.periodTo || "");
+  const [budget, setBudget] = useState(initial.budget || "");
+  const [highlight, setHighlight] = useState(initial.highlight || "");
+  const [uploadedPhoto, setUploadedPhoto] = useState(initial.photo || "");
+  const [visited, setVisited] = useState(Boolean(initial.visited));
   const [photoError, setPhotoError] = useState("");
   const [error, setError] = useState("");
   const [invalid, setInvalid] = useState(false);
   const [saving, setSaving] = useState(false);
   const fileInputRef = useRef(null);
+
+  // categoria aleasă: cea din state sau, la un formular nou, prima din listă
+  const chosenCategory = categoryId === undefined ? (categories[0]?.id ?? null) : categoryId;
 
   // live photo preview while typing the name (waits 600 ms after the last key)
   const autoPhoto = useWikiPhoto(title, !uploadedPhoto, 600);
@@ -81,14 +115,15 @@ export default function DestinationForm({ onAdd, existingTitles = [] }) {
   }
 
   function resetForm() {
-    setTitle("");
-    setType(LOCATION_TYPES[0].value);
-    setCategory(TRIP_CATEGORIES[0]);
-    setPeriodFrom("");
-    setPeriodTo("");
-    setBudget("");
-    setHighlight("");
-    setUploadedPhoto("");
+    setTitle(EMPTY.title);
+    setType(EMPTY.type);
+    setCategoryId(EMPTY.categorie_id);
+    setPeriodFrom(EMPTY.periodFrom);
+    setPeriodTo(EMPTY.periodTo);
+    setBudget(EMPTY.budget);
+    setHighlight(EMPTY.highlight);
+    setUploadedPhoto(EMPTY.photo);
+    setVisited(EMPTY.visited);
     setPhotoError("");
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
@@ -105,17 +140,19 @@ export default function DestinationForm({ onAdd, existingTitles = [] }) {
     setInvalid(false);
     setSaving(true);
     try {
-      await onAdd({
+      await onSubmit({
         title: title.trim(),
         type,
-        category,
+        categorie_id: chosenCategory,
         periodFrom,
         periodTo,
         budget,
         highlight: highlight.trim(),
-        photo: uploadedPhoto
+        photo: uploadedPhoto,
+        // bifa e doar la editare; la adăugare o destinație pornește nevizitată
+        ...(showStatus ? { visited } : {})
       });
-      resetForm(); // only after the server confirmed the save
+      if (resetAfterSave) resetForm(); // only after the server confirmed the save
     } catch (err) {
       // the text stays in the fields, so the user can try again
       setError(errors.saveFailed(err.message));
@@ -197,16 +234,19 @@ export default function DestinationForm({ onAdd, existingTitles = [] }) {
 
         <div className={styles.field}>
           <label htmlFor="dest-category">{t.form.category}</label>
+          {/* Etapa 10: categoriile vin din baza de date (GET /categorii). Valorile din HTML sunt
+              mereu text, deci "" devine null (fără categorie), iar restul devin număr. */}
           <select
             id="dest-category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            data-testid="form-category"
+            value={chosenCategory ?? ""}
+            onChange={(e) => setCategoryId(e.target.value === "" ? null : Number(e.target.value))}
+            data-testid="form-categorie_id"
           >
-            {/* value rămâne "Vacation" / "Business", ca pe server; doar textul se traduce */}
-            {TRIP_CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {t.categories[c]}
+            <option value="">{t.form.noCategory}</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {/* numele din tabelă e în engleză; se traduce doar textul afișat */}
+                {t.categories[c.nume] || c.nume}
               </option>
             ))}
           </select>
@@ -327,6 +367,19 @@ export default function DestinationForm({ onAdd, existingTitles = [] }) {
         </div>
       </div>
 
+      {showStatus && (
+        <label className={styles.checkRow}>
+          <input
+            type="checkbox"
+            className="card-check"
+            checked={visited}
+            onChange={(e) => setVisited(e.target.checked)}
+            data-testid="form-visited"
+          />
+          {t.form.visited}
+        </label>
+      )}
+
       {error && (
         <p
           id="dest-form-error"
@@ -344,7 +397,7 @@ export default function DestinationForm({ onAdd, existingTitles = [] }) {
         disabled={saving}
         data-testid="form-submit"
       >
-        {saving ? t.common.saving : t.form.submit}
+        {saving ? t.common.saving : submitLabel || t.form.submit}
       </button>
     </form>
   );

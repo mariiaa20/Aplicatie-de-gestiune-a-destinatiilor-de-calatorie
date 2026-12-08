@@ -1,6 +1,7 @@
 /* A split-flap departure board, the kind that clatters in old airports and stations */
 .board {
-  --cell-w: clamp(12px, 1.9vw, 24px);
+  /* the page can choose the size of the letters with --board-cell (see WhereNextPage.module.css) */
+  --cell-w: var(--board-cell, clamp(12px, 1.9vw, 24px));
   --cell-h: calc(var(--cell-w) * 1.45);
   --gap: 2px;
   --flap-top: #2e2c2f;

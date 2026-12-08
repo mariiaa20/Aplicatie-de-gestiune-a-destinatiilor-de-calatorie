@@ -323,3 +323,16 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Etapa 10: fișa în modul de editare ---------- */
+.detail.editing {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-bottom: 30px;
+  border-top-color: var(--gold);
+}
+
+.cancel {
+  width: 100%;
+  margin-top: 12px;
+}

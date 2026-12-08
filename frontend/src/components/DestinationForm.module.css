@@ -170,3 +170,14 @@
 .destinationForm .photoEmpty {
   background: transparent;
 }
+
+/* Etapa 10: bifa „Visited”, pe un singur rând (doar la editare) */
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}

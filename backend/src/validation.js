@@ -56,10 +56,9 @@ export function validateDestination(body, { partial = false, t }) {
     data.visited = false;
   }
 
-  // type, category, budget: doar valorile fixe de mai sus
+  // type, budget: doar valorile fixe de mai sus (aceleași ca ENUM-urile din schema.sql)
   const fixed = [
     ["type", LOCATION_TYPES, "city-break"],
-    ["category", TRIP_CATEGORIES, "Vacation"],
     ["budget", ["", ...BUDGETS], ""]
   ];
   for (const [field, values, fallback] of fixed) {
@@ -111,6 +110,22 @@ export function validateDestination(body, { partial = false, t }) {
     }
   } else if (!partial) {
     data.photo = "";
+  }
+
+  // Etapa 10: categoria e un rând din tabela categorii.
+  // categorie_id: id-ul ei, sau null pentru „fără categorie”. Dacă id-ul nu există,
+  // baza de date refuză (cheia străină), iar app.js transformă eroarea în 400.
+  // Se acceptă și numele ("Vacation"), cum trimit Inspirație și Unde mergem?; atunci
+  // routes/destinations.js îi caută id-ul în tabelă.
+  if (body.categorie_id !== undefined) {
+    const id = body.categorie_id;
+    if (id !== null && (!Number.isInteger(id) || id <= 0)) errors.push(t.categoryId);
+    else data.categorie_id = id;
+  } else if (body.category !== undefined) {
+    if (!TRIP_CATEGORIES.includes(body.category)) errors.push(t.oneOf("category", TRIP_CATEGORIES));
+    else data.categoryName = body.category;
+  } else if (!partial) {
+    data.categorie_id = null;
   }
 
   // un PATCH fără niciun câmp cunoscut nu are ce schimba
