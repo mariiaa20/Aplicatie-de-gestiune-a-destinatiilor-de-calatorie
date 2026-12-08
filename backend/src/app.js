@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import destinationsRouter from "./routes/destinations.js";
 import categoriesRouter from "./routes/categorii.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 import { messagesFor } from "./messages.js";
 
 const app = express();
@@ -23,8 +25,13 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/destinations", destinationsRouter);
-// Etapa 10: a doua tabelă, pentru select-ul din formular (cheia "categories" din tw.json)
+// Etapa 11: înregistrare, autentificare și utilizatorul curent (publice)
+app.use("/auth", authRouter);
+
+// Tot ce e sub /destinations cere un token valid; fără el, 401
+app.use("/destinations", requireAuth, destinationsRouter);
+// Etapa 10: a doua tabelă, pentru select-ul din formular (cheia "categories" din tw.json).
+// E aceeași listă pentru toți, deci rămâne publică.
 app.use("/categorii", categoriesRouter);
 
 // Orice altă adresă: 404, în același format { error: "..." }

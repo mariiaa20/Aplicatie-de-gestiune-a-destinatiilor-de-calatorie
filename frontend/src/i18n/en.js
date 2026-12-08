@@ -56,6 +56,7 @@ export default {
   // ---------- ce se repetă pe mai multe pagini ----------
   common: {
     loadingList: "Loading destinations…",
+    checkingSession: "Checking your passport…",
     // înainte și după <code>npm run dev</code>
     serverError: (error) => `Something went wrong with the server: ${error}. Are the database (`,
     serverErrorMiddle: ") and the server in backend/ (",
@@ -97,8 +98,13 @@ export default {
       inspire: "Get inspired",
       next: "Where next?",
       stats: "Stats",
-      about: "About"
+      about: "About",
+      login: "Log in",
+      register: "Create account"
     },
+    // etapa 11: cine e în cont
+    holder: "Holder",
+    logout: "Log out",
     light: "☀️ Light mode",
     dark: "🌙 Dark mode",
     language: "Language",
@@ -435,7 +441,8 @@ export default {
       8: ["Routing", "pages, CSS Modules"],
       9: ["Own backend", "Express"],
       10: ["Database", "MariaDB"],
-      11: ["Accounts", "login with JWT"]
+      11: ["Accounts", "login with JWT"],
+      12: ["Docker", "one command"]
     },
     comingSoon: "coming soon",
     madeWithTitle: "Made with",
@@ -455,6 +462,36 @@ export default {
     title: "This page could not open",
     text: "Reload the page. If it happens again, the message below says what went wrong.",
     reload: "Reload the page"
+  },
+
+  // ---------- etapa 11: intrarea în cont și contul nou ----------
+  auth: {
+    loginTitle: "Passport control",
+    loginIntro: "Show your passport to open your travel list.",
+    email: "Email",
+    password: "Password",
+    submit: "Log in",
+    submitting: "Checking…",
+    missing: "Fill in the email and the password.",
+    denied: "Denied",
+    noAccount: "No passport yet?",
+    toRegister: "Apply for one",
+    demo: "Demo passports, password parola123:",
+    registerTitle: "Passport application",
+    registerIntro: "Make an account: your destinations stay yours and nobody else sees them.",
+    name: "Full name",
+    confirm: "Confirm password",
+    passwordHint: (min) => `At least ${min} characters.`,
+    create: "Issue my passport",
+    creating: "Issuing…",
+    haveAccount: "Already have a passport?",
+    toLogin: "Log in",
+    nameRequired: "The name is required.",
+    emailInvalid: "The email is not valid.",
+    passwordShort: (min) => `The password must have at least ${min} characters.`,
+    passwordsDiffer: "The passwords do not match.",
+    photo: "Holder photo",
+    mrz: "Machine readable zone"
   },
 
   notFound: {

@@ -5,9 +5,10 @@ import { messagesFor } from "../messages.js";
 
 const router = Router();
 
-// Etapa 10: încă nu există conturi, așa că toate destinațiile sunt ale utilizatorului demo.
-// Interogările au deja AND user_id = ?, ca la etapa 11 să se schimbe doar de unde vine id-ul.
-const DEMO_USER_ID = 1;
+// Regula de proprietate (etapa 11): fiecare interogare filtrează după req.user.id,
+// adică după id-ul din token, niciodată după un user_id trimis de client.
+// O destinație a altcuiva răspunde 404, la fel ca una care nu există: nici măcar
+// existența ei nu se confirmă.
 
 // LEFT JOIN cu categorii, ca răspunsul să aibă și numele categoriei ("Vacation"); LEFT
 // păstrează și destinațiile fără categorie (cu null). Interogarea e refolosită la listă, la
@@ -59,7 +60,7 @@ async function loadDestination(req, res) {
     res.status(400).json({ error: t.invalidId });
     return null;
   }
-  const destination = await getDestination(id, DEMO_USER_ID);
+  const destination = await getDestination(id, req.user.id);
   if (!destination) {
     res.status(404).json({ error: t.notFound });
     return null;
@@ -70,7 +71,7 @@ async function loadDestination(req, res) {
 // GET /destinations: toate destinațiile, în ordinea în care au fost adăugate
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(`${SELECT_DESTINATION} WHERE d.user_id = ? ORDER BY d.id`, [
-    DEMO_USER_ID
+    req.user.id
   ]);
   res.json(rows.map(mapDestination));
 });
@@ -95,7 +96,7 @@ router.post("/", async (req, res) => {
        (user_id, categorie_id, title, visited, type, rating, period_from, period_to, budget, highlight, photo)
      VALUES (?, ${byName ? CATEGORY_BY_NAME : "?"}, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      DEMO_USER_ID,
+      req.user.id,
       byName ? data.categoryName : data.categorie_id,
       data.title,
       data.visited,
@@ -108,7 +109,7 @@ router.post("/", async (req, res) => {
       data.photo
     ]
   );
-  res.status(201).json(await getDestination(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getDestination(result.insertId, req.user.id));
 });
 
 // PATCH /destinations/:id: modificare parțială (bifat, notă, perioadă, buget...)
@@ -134,9 +135,9 @@ router.patch("/:id", async (req, res) => {
   await pool.query(`UPDATE destinations SET ${sets.join(", ")} WHERE id = ? AND user_id = ?`, [
     ...values,
     destination.id,
-    DEMO_USER_ID
+    req.user.id
   ]);
-  res.json(await getDestination(destination.id, DEMO_USER_ID));
+  res.json(await getDestination(destination.id, req.user.id));
 });
 
 // DELETE /destinations/:id: 204, fără corp în răspuns
@@ -145,7 +146,7 @@ router.delete("/:id", async (req, res) => {
   if (!destination) return;
   await pool.query("DELETE FROM destinations WHERE id = ? AND user_id = ?", [
     destination.id,
-    DEMO_USER_ID
+    req.user.id
   ]);
   res.status(204).end();
 });

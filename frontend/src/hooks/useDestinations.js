@@ -10,18 +10,22 @@ import {
 // The list of destinations and everything that changes it, the same code App had in stage 7.
 // Layout calls it once and passes the result to every page through <Outlet context>,
 // so the list is loaded once and the globe, the list and Get inspired always show the same data.
-export default function useDestinations() {
+// Etapa 11: lista e a celui din cont. signedIn = false (nimeni în cont): lista rămâne goală
+// și nu se cere nimic serverului. Layout dă componentei care cheamă hook-ul un key cu id-ul
+// utilizatorului, așa că la schimbarea contului totul pornește de la zero.
+export default function useDestinations(signedIn = true) {
   // The list starts empty, because the data comes from the server
   const [destinations, setDestinations] = useState([]);
   // Etapa 10: categoriile din baza de date, pentru formularul de adăugare și de editare
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(signedIn);
   const [error, setError] = useState(null);
   // the last destination deleted, kept for a few seconds so it can be brought back
   const [lastDeleted, setLastDeleted] = useState(null); // { item, index }
 
   // Runs once, after the first render
   useEffect(() => {
+    if (!signedIn) return undefined;
     let ignore = false; // no state is set if the page closed in the meantime
 
     // load is declared inside, because the function given to useEffect cannot be async
@@ -44,7 +48,7 @@ export default function useDestinations() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [signedIn]);
 
   // Stage 7: server first, then state. Only what was saved reaches the screen,
   // and the id comes from the server, it is not made up here.

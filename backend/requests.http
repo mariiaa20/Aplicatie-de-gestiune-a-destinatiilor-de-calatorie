@@ -10,18 +10,61 @@ GET {{api}}/health
 ### Categoriile din baza de date -> 200 [{ id, nume }]
 GET {{api}}/categorii
 
-### Toate destinațiile -> 200
+### Etapa 11: intră în contul Anei. Token-ul primit e folosit de cererile de mai jos.
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana@travel.local", "parola": "parola123" }
+
+###
+@token = {{login.response.body.token}}
+
+### Fără token -> 401 { "error": "Autentificare necesară" }
 GET {{api}}/destinations
+
+### Toate destinațiile Anei -> 200 (patru)
+GET {{api}}/destinations
+Authorization: Bearer {{token}}
+
+### O destinație a lui Bogdan (Dolomites, id 5) -> 404, ca una care nu există
+GET {{api}}/destinations/5
+Authorization: Bearer {{token}}
+
+### Utilizatorul din token -> 200 { id, nume, email }
+GET {{api}}/auth/me
+Authorization: Bearer {{token}}
+
+### Parolă greșită -> 401 { "error": "Email sau parolă greșită" }
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana@travel.local", "parola": "gresita" }
+
+### Email inexistent -> 401, același mesaj
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "nimeni@travel.local", "parola": "parola123" }
+
+### Cont nou -> 201 { token, user }; a doua oară -> 409, emailul e deja folosit
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "nume": "Maria", "email": "maria@travel.local", "parola": "secreta123" }
 
 ### O destinație -> 200
 GET {{api}}/destinations/1
+Authorization: Bearer {{token}}
 
-### Adaugă o destinație -> 201, cu id dat de server (id-ul trimis aici e ignorat)
+### Adaugă o destinație -> 201, a Anei, cu id dat de server (id-ul și user_id trimise aici sunt ignorate)
 POST {{api}}/destinations
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "id": 999,
+  "user_id": 2,
   "title": "Milos, Greece",
   "type": "beach",
   "categorie_id": 2,
@@ -31,30 +74,36 @@ Content-Type: application/json
 
 ### Modifică doar câmpurile trimise -> 200
 PATCH {{api}}/destinations/7
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "visited": true, "rating": 5 }
 
 ### Șterge -> 204, fără corp
 DELETE {{api}}/destinations/7
+Authorization: Bearer {{token}}
 
 ### Nu mai există -> 404 { "error": "Destinația nu există" }
 GET {{api}}/destinations/7
+Authorization: Bearer {{token}}
 
 ### Titlu gol -> 400
 POST {{api}}/destinations
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "title": "" }
 
 ### Obiect gol -> 400
 POST {{api}}/destinations
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {}
 
 ### Mai multe greșeli deodată, cu mesajele în engleză -> 400
 POST {{api}}/destinations
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -62,21 +111,25 @@ Accept-Language: en
 
 ### Categorie care nu există -> 400 { "error": "Categoria nu există" }
 POST {{api}}/destinations
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "title": "Lab", "categorie_id": 99 }
 
 ### Un titlu care conține o comandă SQL -> 201, salvat ca text; tabela rămâne
 POST {{api}}/destinations
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "title": "x'); DROP TABLE destinations; --" }
 
 ### Id care nu e număr -> 400
 GET {{api}}/destinations/abc
+Authorization: Bearer {{token}}
 
 ### SQL în adresă -> 400, nu 200
 GET {{api}}/destinations/1%20OR%201=1
+Authorization: Bearer {{token}}
 
 ### Adresă necunoscută -> 404 { "error": "Ruta nu există" }
 GET {{api}}/nimic

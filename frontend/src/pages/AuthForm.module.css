@@ -1,0 +1,280 @@
+/* Etapa 11: paginile „Control pașapoarte” (intrarea în cont) și „Cerere de pașaport” (cont nou).
+   O pagină de date a pașaportului: chenarul pozei, câmpurile scrise pe linie, ștampila roșie
+   pentru o încercare greșită și cele două rânduri MRZ de la bază. */
+
+.wrap {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.sheet {
+  /* rândurile MRZ se potrivesc pe lățimea foii (vezi .mrz) */
+  container-type: inline-size;
+  padding: 34px 36px 26px;
+  animation: sheetIn 0.6s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.intro {
+  max-width: 52ch;
+  margin: -6px 0 26px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 136px 1fr;
+  align-items: start;
+  gap: 30px;
+}
+
+/* ---------- Chenarul fotografiei ---------- */
+.photo {
+  margin: 0;
+  text-align: center;
+}
+
+.photoFace {
+  position: relative;
+  display: grid;
+  /* inițialele stau pe piept, sub capul siluetei, ca o monogramă */
+  place-items: end center;
+  padding-bottom: 12%;
+  aspect-ratio: 35 / 45;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: radial-gradient(circle at 50% 38%, var(--paper) 0 22%, transparent 23%),
+    radial-gradient(ellipse 70% 48% at 50% 100%, var(--paper) 0 98%, transparent 100%),
+    var(--paper-shade);
+  color: var(--heading);
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* hologramă mică, aurie, în colț */
+.photoFace::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: conic-gradient(from 30deg, #f0dbab, #b9d7cf, #c9b6e4, #f0dbab, #e7c08a, #f0dbab);
+  opacity: 0.55;
+  mix-blend-mode: var(--stamp-blend);
+}
+
+.photo figcaption {
+  margin-top: 8px;
+  color: var(--text-faint);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+/* ---------- Câmpurile, scrise pe linie, ca în formularul de destinație ---------- */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  padding: 8px 2px 6px;
+  border: none;
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field input:focus {
+  outline: none;
+  border-bottom-color: var(--accent-text);
+  box-shadow: 0 1px 0 0 var(--accent-text);
+}
+
+.field input[aria-invalid="true"] {
+  border-bottom-color: var(--danger);
+}
+
+/* parola și confirmarea, una lângă alta */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.hint {
+  margin-top: -10px;
+  color: var(--text-faint);
+  font-size: 0.76rem;
+}
+
+.form button[type="submit"] {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 11px 26px;
+}
+
+/* ---------- Ștampila „Respins” ---------- */
+.denied {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  color: var(--danger);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.deniedStamp {
+  --tilt: -7deg;
+  padding: 3px 12px 2px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px currentColor;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  mix-blend-mode: var(--stamp-blend);
+  transform: rotate(var(--tilt));
+  animation: deniedPress 0.5s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+}
+
+@keyframes deniedPress {
+  0% {
+    opacity: 0;
+    transform: scale(2) rotate(calc(var(--tilt) - 14deg));
+    filter: blur(2px);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(0.9) rotate(calc(var(--tilt) + 2deg));
+    filter: blur(0);
+  }
+  100% {
+    transform: scale(1) rotate(var(--tilt));
+  }
+}
+
+/* ---------- MRZ: cele două rânduri citite de aparat ---------- */
+.mrz {
+  display: grid;
+  margin-top: 30px;
+  padding-top: 14px;
+  overflow: hidden;
+  border-top: 1px dashed var(--rule);
+  color: var(--ink);
+  font-family: var(--font-mrz);
+  /* 44 de semne trebuie să încapă pe lățimea foii */
+  font-size: min(1rem, calc(100cqi / 34));
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  white-space: pre;
+  opacity: 0.85;
+}
+
+/* ---------- Sub foaie: celălalt formular și conturile demo ---------- */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-top: 18px;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+
+.foot a {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.demoButton {
+  padding: 3px 10px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent-text);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.demoButton:hover {
+  background: var(--chip-bg);
+}
+
+.demoButton:focus-visible,
+.foot a:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .sheet {
+    padding: 24px 18px 20px;
+  }
+
+  .body {
+    grid-template-columns: 76px 1fr;
+    gap: 16px;
+  }
+
+  .photoFace {
+    font-size: 1.4rem;
+  }
+
+  .photoFace::after {
+    right: 5px;
+    bottom: 5px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .photo figcaption {
+    display: none;
+  }
+
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}

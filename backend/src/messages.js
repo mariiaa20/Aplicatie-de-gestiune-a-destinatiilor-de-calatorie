@@ -26,7 +26,18 @@ const ro = {
   // Etapa 10
   categoryId: "categorie_id trebuie să fie un id valid sau null",
   categoryMissing: "Categoria nu există",
-  databaseDown: "Baza de date nu răspunde. Pornește-o cu docker compose up -d"
+  databaseDown: "Baza de date nu răspunde. Pornește-o cu docker compose up -d",
+  // Etapa 11: conturile
+  nameRequired: "Numele este obligatoriu",
+  nameTooLong: (max) => `Numele are cel mult ${max} de caractere`,
+  emailInvalid: "Email invalid",
+  passwordTooShort: (min) => `Parola trebuie să aibă minimum ${min} caractere`,
+  passwordTooLong: (max) => `Parola are cel mult ${max} de caractere`,
+  emailTaken: "Există deja un cont cu acest email",
+  wrongLogin: "Email sau parolă greșită",
+  authRequired: "Autentificare necesară",
+  tokenInvalid: "Token invalid sau expirat",
+  userGone: "Utilizatorul nu mai există"
 };
 
 const en = {
@@ -52,7 +63,18 @@ const en = {
   // Stage 10
   categoryId: "categorie_id must be a valid id or null",
   categoryMissing: "The category does not exist",
-  databaseDown: "The database is not answering. Start it with docker compose up -d"
+  databaseDown: "The database is not answering. Start it with docker compose up -d",
+  // Stage 11: the accounts
+  nameRequired: "The name is required",
+  nameTooLong: (max) => `The name has at most ${max} characters`,
+  emailInvalid: "Invalid email",
+  passwordTooShort: (min) => `The password must have at least ${min} characters`,
+  passwordTooLong: (max) => `The password has at most ${max} characters`,
+  emailTaken: "There is already an account with this email",
+  wrongLogin: "Wrong email or password",
+  authRequired: "You need to log in",
+  tokenInvalid: "Invalid or expired token",
+  userGone: "The user no longer exists"
 };
 
 const MESSAGES = { ro, en };

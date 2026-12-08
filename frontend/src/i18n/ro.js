@@ -162,6 +162,7 @@ export default {
   // ---------- ce se repetă pe mai multe pagini ----------
   common: {
     loadingList: "Se încarcă destinațiile…",
+    checkingSession: "Se verifică pașaportul…",
     serverError: (error) => `A apărut o problemă cu serverul: ${error}. Ai pornit baza de date (`,
     serverErrorMiddle: ") și serverul din backend/ (",
     serverErrorEnd: ")?",
@@ -202,8 +203,13 @@ export default {
       inspire: "Inspirație",
       next: "Unde mergem?",
       stats: "Statistici",
-      about: "Despre"
+      about: "Despre",
+      login: "Intră în cont",
+      register: "Cont nou"
     },
+    // etapa 11: cine e în cont
+    holder: "Titular",
+    logout: "Ieșire",
     light: "☀️ Mod luminos",
     dark: "🌙 Mod întunecat",
     language: "Limba",
@@ -540,7 +546,8 @@ export default {
       8: ["Rutare", "pagini, CSS Modules"],
       9: ["Backend propriu", "Express"],
       10: ["Bază de date", "MariaDB"],
-      11: ["Conturi", "autentificare cu JWT"]
+      11: ["Conturi", "autentificare cu JWT"],
+      12: ["Docker", "o singură comandă"]
     },
     comingSoon: "în curând",
     madeWithTitle: "Făcut cu",
@@ -560,6 +567,36 @@ export default {
     title: "Pagina nu s-a putut deschide",
     text: "Reîncarcă pagina. Dacă se întâmplă din nou, mesajul de mai jos spune ce nu a mers.",
     reload: "Reîncarcă pagina"
+  },
+
+  // ---------- etapa 11: intrarea în cont și contul nou ----------
+  auth: {
+    loginTitle: "Control pașapoarte",
+    loginIntro: "Arată pașaportul ca să-ți deschizi lista de călătorii.",
+    email: "Email",
+    password: "Parolă",
+    submit: "Intră în cont",
+    submitting: "Se verifică…",
+    missing: "Completează emailul și parola.",
+    denied: "Respins",
+    noAccount: "Nu ai încă pașaport?",
+    toRegister: "Cere unul",
+    demo: "Pașapoarte demo, parola parola123:",
+    registerTitle: "Cerere de pașaport",
+    registerIntro: "Fă-ți un cont: destinațiile tale rămân ale tale și nu le vede nimeni altcineva.",
+    name: "Nume complet",
+    confirm: "Confirmă parola",
+    passwordHint: (min) => `Cel puțin ${min} caractere.`,
+    create: "Emite pașaportul",
+    creating: "Se emite…",
+    haveAccount: "Ai deja pașaport?",
+    toLogin: "Intră în cont",
+    nameRequired: "Numele este obligatoriu.",
+    emailInvalid: "Emailul nu este valid.",
+    passwordShort: (min) => `Parola trebuie să aibă minimum ${min} caractere.`,
+    passwordsDiffer: "Parolele nu coincid.",
+    photo: "Fotografia titularului",
+    mrz: "Zona citibilă automat"
   },
 
   notFound: {

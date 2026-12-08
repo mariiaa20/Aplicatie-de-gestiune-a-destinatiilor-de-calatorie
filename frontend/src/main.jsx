@@ -6,14 +6,19 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import App from "./App.jsx";
 import LanguageProvider from "./i18n/LanguageProvider.jsx";
+import { AuthProvider } from "./auth/AuthContext.jsx";
 
 // BrowserRouter lets the app read the address bar and show the matching page.
 // LanguageProvider ține limba aleasă (engleză sau română) pentru toate paginile.
+// AuthProvider (etapa 11) ține cine e în cont; stă în LanguageProvider, ca paginile
+// de intrare să aibă textele în limba aleasă.
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <LanguageProvider>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </LanguageProvider>
     </BrowserRouter>
   </StrictMode>

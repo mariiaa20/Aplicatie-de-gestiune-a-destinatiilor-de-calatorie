@@ -282,3 +282,54 @@
     transform: translateY(-28px);
   }
 }
+
+/* ---------- Etapa 11: titularul pașaportului (cine e în cont) și ieșirea ---------- */
+.holder {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  margin: 2px auto 4px;
+  padding: 5px 6px 5px 16px;
+  border-top: 1px solid rgba(201, 166, 107, 0.35);
+  border-bottom: 1px solid rgba(201, 166, 107, 0.35);
+  color: var(--foil-text);
+  font-size: 0.86rem;
+}
+
+.holderLabel {
+  color: rgba(230, 207, 159, 0.6);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.holderName {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.logout {
+  padding: 5px 13px;
+  border: 1px solid rgba(201, 166, 107, 0.45);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--foil-text);
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+
+.logout:hover {
+  background: rgba(201, 166, 107, 0.14);
+}
+
+.logout:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}

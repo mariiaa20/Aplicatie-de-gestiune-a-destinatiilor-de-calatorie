@@ -61,12 +61,17 @@ INSERT INTO categorii (id, nume) VALUES
   (1, 'Vacation'),
   (2, 'Business');
 
--- Etapa 10: un călător demo, al lui sunt toate destinațiile; conturile vin la etapa 11
--- (parola nu e folosită încă)
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Demo Traveler', 'demo@travel.local', 'not-set-until-s11');
+-- Etapa 11: doi călători demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10).
+-- În tabel nu e parola, ci doar hash-ul ei, din care parola nu se poate reconstrui.
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@travel.local',
+   '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC'),
+  (2, 'Bogdan Demo', 'bogdan@travel.local',
+   '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC');
 
--- Cele șase destinații de exemplu (Tokyo și Banff planificate, ca în README)
+-- Cele șase destinații de exemplu (Tokyo și Banff planificate, ca în README),
+-- împărțite între cei doi, ca să se vadă că fiecare are lista lui:
+-- primele patru sunt ale Anei, ultimele două ale lui Bogdan.
 INSERT INTO destinations
   (user_id, categorie_id, title, visited, type, rating, period_from, period_to, budget, highlight, photo)
 VALUES
@@ -78,7 +83,7 @@ VALUES
    'Turquoise lakes and Rocky Mountain trails, with skiing in winter.', ''),
   (1, 1, 'Lisbon, Portugal', TRUE, 'city-break', 5, '9', '10', '500-1000',
    'Tiled streets, tram rides and sunset viewpoints.', ''),
-  (1, 1, 'Dolomites, Italy', FALSE, 'mountain', 0, '7', '9', '500-1000',
+  (2, 1, 'Dolomites, Italy', FALSE, 'mountain', 0, '7', '9', '500-1000',
    'Jagged peaks, mountain huts and alpine lakes.', ''),
-  (1, 2, 'Brussels, Belgium', FALSE, 'city-break', 0, '3', '', 'under-500',
+  (2, 2, 'Brussels, Belgium', FALSE, 'city-break', 0, '3', '', 'under-500',
    'EU institutions, Art Nouveau facades and a long lunch at the Grand-Place.', '');

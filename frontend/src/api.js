@@ -1,6 +1,6 @@
 // All HTTP requests live here; the components never call fetch directly.
-// Etapa 9: serverul e acum cel din backend/ (Express), pe aceeași adresă ca json-server,
-// așa că aici s-a schimbat doar citirea mesajului de eroare.
+// Etapa 9: serverul e acum cel din backend/ (Express), pe aceeași adresă ca json-server.
+// Etapa 11: fiecare cerere trimite token-ul celui din cont (vezi request()).
 export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
 // Limba site-ului, trimisă serverului ca să răspundă cu mesaje de eroare în aceeași limbă.
@@ -10,22 +10,85 @@ export function setApiLanguage(lang) {
   language = lang;
 }
 
-// Shared function: sends JSON and throws if the answer is not 2xx
+// ---------- Etapa 11: token-ul de autentificare ----------
+// Token-ul primit la intrarea în cont stă în localStorage, ca să rămână după o reîncărcare.
+// Orice script care rulează în pagină îl poate citi; aplicațiile mari folosesc de aceea
+// cookie-uri httpOnly. Pentru proiect e acceptabil, dar compromisul trebuie știut.
+const TOKEN_KEY = "tdm-token";
+
+export function getToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null; // modul privat cu localStorage blocat: nimeni nu e în cont
+  }
+}
+
+export function setToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // fără localStorage, contul ține doar până la reîncărcarea paginii
+  }
+}
+
+// AuthProvider înregistrează aici funcția de ieșire din cont, chemată la un 401
+let onUnauthorized = () => {};
+export function setUnauthorizedHandler(fn) {
+  onUnauthorized = fn;
+}
+
+// Shared function: sends JSON and throws if the answer is not 2xx.
+// Etapa 11: dacă există token, pleacă automat în antetul Authorization.
 async function request(path, options = {}) {
+  const token = getToken();
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
-    headers: { "Content-Type": "application/json", "Accept-Language": language, ...options.headers },
+    headers: {
+      "Content-Type": "application/json",
+      "Accept-Language": language,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
   });
   if (!res.ok) {
     // API-ul propriu răspunde cu { error: "..." }; dacă răspunsul nu are corp JSON,
     // rămâne mesajul general cu codul HTTP
     const body = await res.json().catch(() => ({}));
+    // Token expirat sau invalid pe o rută protejată: ieșire din cont, fără ecran de eroare.
+    // La /auth/login un 401 înseamnă doar date greșite, deci acolo nu se iese din nimic.
+    if (res.status === 401 && token && !path.startsWith("/auth/")) {
+      onUnauthorized();
+    }
     throw new Error(body.error || `Server error: ${res.status}`);
   }
   // 204 No Content has no body, and res.json() would throw on it
   return res.status === 204 ? null : res.json();
 }
 
+// ---------- Etapa 11: conturile ----------
+// Numele câmpurilor (nume, email, parola) sunt cele cerute de ghid, la fel pentru toate temele
+export function login(email, parola) {
+  return request("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, parola }),
+  });
+}
+
+export function register(nume, email, parola) {
+  return request("/auth/register", {
+    method: "POST",
+    body: JSON.stringify({ nume, email, parola }),
+  });
+}
+
+// Cine e în cont, după token-ul salvat; cerut la pornirea site-ului
+export function fetchMe() {
+  return request("/auth/me");
+}
+
+// ---------- Destinațiile (doar ale celui din cont) ----------
 export function fetchDestinations() {
   return request("/destinations");
 }

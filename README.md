@@ -27,11 +27,13 @@ cd frontend && npm install && npm run dev                         # terminal 2, 
 ```
 The destinations are saved in the database, so they stay after a restart of the server or of the computer. To start again from the six sample destinations: `docker compose down -v`, then `docker compose up -d`.
 
+Since stage 11 the site asks for a login. Demo accounts: `ana@travel.local` (four destinations) and `bogdan@travel.local` (two), both with the password `parola123`. In `backend/.env`, put your own `JWT_SECRET` (the command is in `.env.example`).
+
 ## AI usage
 | Tool | Used for |
 |---|---|
 | ChatGPT / Gemini | README structure, data model, stages 1-4 |
-| Claude | Stage 5: state, delete, light and dark theme. Stage 6: loading data from json-server. Stage 7: form, validation, saving to the API, plus the pages, the travel globe and the passport look. Stage 8: layout and routes, detail page, CSS Modules. Stage 9: the Express server, validation, error messages. Stage 10: the MariaDB schema, the SQL routes, Docker Compose |
+| Claude | Stage 5: state, delete, light and dark theme. Stage 6: loading data from json-server. Stage 7: form, validation, saving to the API, plus the pages, the travel globe and the passport look. Stage 8: layout and routes, detail page, CSS Modules. Stage 9: the Express server, validation, error messages. Stage 10: the MariaDB schema, the SQL routes, Docker Compose. Stage 11: accounts with bcrypt and JWT, private pages, the passport control page |
 
 Details per stage: see the `ai-log/` folder.
 
@@ -46,7 +48,8 @@ Details per stage: see the `ai-log/` folder.
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
 
 ## Stage 2: data logic
 Plain JavaScript, no DOM. `destinations.js` holds the array and the functions that read and change it. Results are printed in the browser console (F12).
@@ -371,3 +374,71 @@ curl -s -w '  -> %{http_code}\n' -X POST http://localhost:3001/destinations \
 curl -s -w '  -> %{http_code}\n' "http://localhost:3001/destinations/1%20OR%201=1"         # 400
 ```
 Persistence: add a destination, stop the server (Ctrl + C) and start it again, then `docker compose down` and `docker compose up -d`: it is still there. After `docker compose down -v` and `up -d`, only the six sample destinations are back.
+
+## Stage 11: authentication
+Register and login with hashed passwords and JWT. Every destination belongs to a traveler, and the traveler's id always comes from the token, never from the request body. Demo accounts: `ana@travel.local` and `bogdan@travel.local`, password `parola123`.
+
+```
+backend/
+  .env.example         + JWT_SECRET (at least 32 characters) and JWT_EXPIRES_IN=2h
+  src/
+    server.js          refuses to start without a JWT_SECRET of at least 32 characters
+    app.js             /auth (public) and requireAuth in front of /destinations
+    middleware/
+      auth.js          requireAuth: reads "Authorization: Bearer <token>", sets req.user
+    routes/
+      auth.js          POST /auth/register, POST /auth/login, GET /auth/me
+      destinations.js  DEMO_USER_ID is gone: every query uses req.user.id
+database/schema.sql    two demo travelers with bcrypt hashes; Ana has four destinations, Bogdan two
+frontend/src/
+  api.js               saves the token, sends it on every request, logs out on a 401
+  auth/
+    AuthContext.jsx    the traveler in the account: login, register, logout, the check at start
+    ProtectedRoute.jsx sends visitors to /login and remembers the page they wanted
+  pages/
+    LoginPage.jsx      "Passport control", the login page
+    RegisterPage.jsx   "Passport application", the new account page
+    AuthForm.module.css
+  components/
+    PassportParts.jsx  the photo box, the MRZ lines and the red "Denied" stamp of the two pages
+    Layout.jsx         the holder's name and Log out; visitors see Log in, Create account, About
+  utils/mrz.js         writes the two MRZ lines from the name and the email
+```
+
+The routes:
+| Method and address | Body | Answer |
+|---|---|---|
+| `POST /auth/register` | `{ nume, email, parola }` | 201 `{ token, user }`; 400 for a missing name, a bad email or a password under 8 characters; 409 if the email is taken |
+| `POST /auth/login` | `{ email, parola }` | 200 `{ token, user }`; 401 `{ "error": "Email sau parolă greșită" }` for a wrong password and for an unknown email alike |
+| `GET /auth/me` | | 200 `{ id, nume, email }` with a valid token, 401 without |
+| `/destinations...` | | the five routes of stage 9, now only with a token (401 without) and only on the traveler's own destinations |
+
+Security rules:
+- Passwords are saved with bcrypt (cost 10), never as text. bcrypt adds a random salt, so two accounts with the same password get different hashes. The hash never leaves the server (`userPublic`).
+- The token holds only the user id (`sub`) and the email, signed with `JWT_SECRET`. Anyone can read it, nobody can change it without the secret. It expires after 2 hours.
+- The server does not start without `JWT_SECRET`, so it never falls back to a secret that is easy to guess.
+- A wrong login says "Email sau parolă greșită" in both cases, so nobody can find out which emails have accounts. When the email does not exist, bcrypt still compares the password with a dummy hash, so the answer takes as long as for a real account.
+- Ownership: every SELECT, UPDATE and DELETE has `AND user_id = ?` with `req.user.id`. A `user_id` sent in the body is ignored by the validation. Another traveler's destination answers 404, not 403, so the server does not even confirm that it exists.
+- The token is kept in `localStorage`, to stay after a reload. Any script running in the page could read it; big apps use httpOnly cookies for that reason. For this project it is accepted, and it is the trade-off to explain.
+
+In the site:
+- Visitors see only About, Log in and Create account. Any other page sends them to `/login`, and after the login they land on the page they asked for (`state.from`), not on the first page.
+- The login page is a passport data page: the photo box shows the initials, the two MRZ lines at the bottom are written from what is typed, and a wrong login gets a red "Denied" stamp with the server's message. The two demo accounts fill in with one click.
+- After a reload, `AuthContext` asks `/auth/me`: a valid token keeps the session, an expired one logs out quietly, without an error page.
+- Log out removes the token. `Layout` gives the list a `key` with the user id, so the list and the Undo bar of one traveler are gone before the next one logs in.
+
+Checking with curl (Git Bash):
+```bash
+TOKEN=$(curl -s -X POST localhost:3001/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"ana@travel.local","parola":"parola123"}' \
+  | node -pe "JSON.parse(require('fs').readFileSync(0)).token")
+curl -s -w '  -> %{http_code}\n' localhost:3001/destinations                                     # 401
+curl -s -w '  -> %{http_code}\n' -H "Authorization: Bearer $TOKEN" localhost:3001/destinations   # Ana's four
+curl -s -w '  -> %{http_code}\n' -H "Authorization: Bearer $TOKEN" localhost:3001/destinations/5 # Bogdan's: 404
+curl -s -w '  -> %{http_code}\n' -X DELETE -H "Authorization: Bearer $TOKEN" localhost:3001/destinations/5  # 404
+curl -s -w '  -> %{http_code}\n' -X POST localhost:3001/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"ana@travel.local","parola":"gresita"}'                                           # 401
+curl -s -w '  -> %{http_code}\n' -X POST localhost:3001/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"nimeni@travel.local","parola":"parola123"}'                                      # 401, same message
+docker compose exec db mariadb -u travel -ptravel_schimba_ma travel -t -e "SELECT id, email, parola_hash FROM users"
+```
