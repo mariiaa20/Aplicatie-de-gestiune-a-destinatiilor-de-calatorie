@@ -169,6 +169,19 @@
   white-space: nowrap;
 }
 
+/* why the board chose this place, after what you like */
+.reason {
+  margin-top: 14px;
+  color: var(--title-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+/* the line above (.reason) already leaves the space */
+.reason + .why {
+  margin-top: 4px;
+}
+
 .why {
   margin-top: 18px;
   color: var(--ink-soft);

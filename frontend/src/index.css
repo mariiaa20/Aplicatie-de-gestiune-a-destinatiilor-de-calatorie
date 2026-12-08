@@ -506,3 +506,18 @@ a.btn {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.55; }
 }
+
+/* Numărul unui pas, într-un cerc de cerneală (fișa de check-in din Unde mergem?) */
+.step-number {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+}

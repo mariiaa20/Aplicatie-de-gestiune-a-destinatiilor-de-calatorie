@@ -362,9 +362,25 @@ export default {
     bestTime: "Perioada"
   },
 
+  tastes: {
+    sea: "Mare și plajă",
+    islands: "Insule",
+    mountains: "Munte",
+    city: "Oraș",
+    food: "Mâncare bună",
+    history: "Istorie și muzee",
+    nightlife: "Viață de noapte",
+    nature: "Natură",
+    quiet: "Liniște",
+    adventure: "Aventură",
+    sun: "Soare și căldură",
+    snow: "Zăpadă și schi"
+  },
+
   next: {
     title: "Unde mergem?",
     lead: "Nu te poți hotărî unde să mergi? Lasă panoul de plecări să aleagă pentru tine.",
+    yourTrip: "Călătoria ta",
     pickFrom: "Alege din",
     fromList: "Lista mea",
     anywhere: "🌍 Oriunde în lume",
@@ -381,6 +397,20 @@ export default {
     again: "Mai alege o dată",
     pick: "Alege-mi următoarea călătorie",
     noAirport: "Nu apar pe panou, pentru că nu știm ce aeroport au: ",
+    taste: {
+      title: "Ce fel de loc cauți?",
+      likeLabel: "Ca un loc în care am fost",
+      likePlaceholder: "ex. Malaga",
+      known: (name, tastes) => `${name}: ${tastes}.`,
+      unknown: "Nu cunosc încă locul ăsta. Bifează mai jos ce ți-a plăcut acolo.",
+      orPick: "Sau alege ce îți place",
+      adjust: "Schimbă ce contează pentru tine",
+      matching: (n) => (n === 1 ? "1 loc se potrivește" : `${count(n, "loc", "locuri")} se potrivesc`),
+      clear: "Șterge alegerile",
+      noMatch: "Niciun loc nu se potrivește. Bifează mai puține lucruri sau alege altă lună sau alt buget.",
+      reasonLike: (name, tastes) => `Seamănă cu ${name}: ${tastes}.`,
+      reasonTaste: (tastes) => `Are ce îți place: ${tastes}.`
+    },
     inRomania: "Nu apar pe panou, pentru că sunt în România și ajungi mai ușor fără avion: ",
     viaOption: (city, airport) => `${city} (zbor din ${airport})`,
     // pe tablă intră doar litere fără diacritice, cel mult 9

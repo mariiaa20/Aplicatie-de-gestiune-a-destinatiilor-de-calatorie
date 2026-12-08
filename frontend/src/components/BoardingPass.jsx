@@ -20,7 +20,8 @@ import styles from "./BoardingPass.module.css";
 // The ticket printed under the board for the place it stopped on.
 // trip: { title, type, budget, from, to, highlight, airport, id? }  (id only if it is in My Travel List)
 // home: the Romanian airport the trip starts from
-export default function BoardingPass({ trip, passenger, boardingTime, onAdd, saving, home = HOME_AIRPORT }) {
+// reason: why the board chose this place („Seamănă cu Malaga: ...”), or empty
+export default function BoardingPass({ trip, passenger, boardingTime, onAdd, saving, home = HOME_AIRPORT, reason = "" }) {
   const HOME = home;
   const { t, lang } = useLanguage();
   const shownName = placeName(trip.title, lang);
@@ -151,6 +152,8 @@ export default function BoardingPass({ trip, passenger, boardingTime, onAdd, sav
           </div>
         </dl>
 
+        {/* „Seamănă cu Malaga: mare și plajă, soare.”, când locul a fost ales după gusturi */}
+        {reason && <p className={styles.reason}>{reason}</p>}
         {why && <p className={styles.why}>{why}</p>}
 
         <div className={styles.actions}>

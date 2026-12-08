@@ -1,0 +1,134 @@
+/* „Ce fel de loc cauți?”: a doua coloană a fișei de check-in, pe hârtie */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* la fel ca „1 Călătoria ta” din WhereNextPage.module.css */
+.title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--title-ink);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* câmpul „Ca un loc în care am fost” */
+.like {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 360px;
+}
+
+.like span,
+.chipsLabel {
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.like input {
+  padding: 7px 2px 6px;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.like input::placeholder {
+  color: var(--text-faint);
+}
+
+.like input:focus {
+  outline: none;
+  border-bottom-color: var(--title-ink);
+  box-shadow: 0 1px 0 0 var(--title-ink);
+}
+
+/* „Malaga: mare și plajă, soare...” sau „Nu cunosc încă locul ăsta” */
+.hint {
+  margin: -6px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  font-style: italic;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chipsLabel {
+  flex-basis: 100%;
+}
+
+.chip {
+  padding: 6px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent-text);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.chip:hover {
+  background: var(--chip-bg);
+}
+
+/* bifat: vișiniu cu auriu, ca butoanele principale */
+.chip[aria-pressed="true"] {
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.clear {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--title-ink);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.chip:focus-visible,
+.clear:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .like {
+    max-width: none;
+  }
+}

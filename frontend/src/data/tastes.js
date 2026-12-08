@@ -1,0 +1,112 @@
+// Ce fel de loc e fiecare destinație, pentru „Ce fel de loc cauți?” din Unde mergem?
+// Numele afișate ale acestor etichete sunt în i18n (t.tastes).
+export const TASTES = [
+  "sea", "islands", "mountains", "city", "food", "history",
+  "nightlife", "nature", "quiet", "adventure", "sun", "snow"
+];
+
+// Cele 40 de idei (data/suggestions.js) și cele 6 destinații de start (backend), după nume
+export const PLACE_TASTES = {
+  "Lisbon, Portugal": ["city", "sea", "food", "history", "nightlife", "sun"],
+  "Kyoto, Japan": ["city", "history", "food", "quiet", "nature"],
+  "Reykjavik, Iceland": ["city", "nature", "adventure", "snow"],
+  "Dubrovnik, Croatia": ["city", "sea", "history", "sun"],
+  "Prague, Czech Republic": ["city", "history", "food", "nightlife"],
+  "Vienna, Austria": ["city", "history", "food", "quiet"],
+  "Istanbul, Turkey": ["city", "history", "food", "sea"],
+  "Sibiu, Romania": ["city", "history", "quiet", "food"],
+  "Edinburgh, Scotland": ["city", "history", "nature", "nightlife"],
+  "Marrakech, Morocco": ["city", "history", "food", "sun", "adventure"],
+  "Cape Town, South Africa": ["city", "sea", "nature", "adventure", "food"],
+  "Hanoi, Vietnam": ["city", "food", "history", "adventure"],
+  "Seoul, South Korea": ["city", "food", "nightlife", "history"],
+  "New York City, USA": ["city", "food", "nightlife", "history"],
+  "Mexico City, Mexico": ["city", "food", "history", "nightlife"],
+  "Buenos Aires, Argentina": ["city", "food", "nightlife", "history"],
+  "Maldives": ["sea", "islands", "quiet", "sun"],
+  "Bali, Indonesia": ["sea", "islands", "nature", "adventure", "food", "sun"],
+  "Phi Phi Islands, Thailand": ["sea", "islands", "nightlife", "adventure", "sun"],
+  "Algarve, Portugal": ["sea", "sun", "nature", "food", "quiet"],
+  "Sardinia, Italy": ["sea", "islands", "sun", "quiet", "nature"],
+  "Crete, Greece": ["sea", "islands", "sun", "history", "food", "nature"],
+  "Vama Veche, Romania": ["sea", "nightlife", "sun"],
+  "Zanzibar, Tanzania": ["sea", "islands", "sun", "history", "quiet"],
+  "Seychelles": ["sea", "islands", "nature", "quiet", "sun"],
+  "Tulum, Mexico": ["sea", "sun", "history", "nature", "nightlife"],
+  "Bora Bora, French Polynesia": ["sea", "islands", "quiet", "sun"],
+  "Whitsunday Islands, Australia": ["sea", "islands", "nature", "adventure", "sun"],
+  "Zermatt, Switzerland": ["mountains", "snow", "nature", "quiet"],
+  "Dolomites, Italy": ["mountains", "nature", "adventure", "snow", "food"],
+  "Chamonix, France": ["mountains", "snow", "adventure", "nature"],
+  "Făgăraș Mountains, Romania": ["mountains", "nature", "adventure", "quiet"],
+  "High Tatras, Slovakia": ["mountains", "nature", "adventure", "quiet", "snow"],
+  "Atlas Mountains, Morocco": ["mountains", "nature", "adventure", "history"],
+  "Kilimanjaro, Tanzania": ["mountains", "adventure", "nature", "snow"],
+  "Annapurna, Nepal": ["mountains", "adventure", "nature", "quiet"],
+  "Mount Fuji, Japan": ["mountains", "nature", "adventure"],
+  "Machu Picchu, Peru": ["mountains", "history", "adventure", "nature"],
+  "Torres del Paine, Chile": ["mountains", "nature", "adventure"],
+  "Queenstown, New Zealand": ["mountains", "adventure", "nature", "snow", "nightlife"],
+  "Tokyo, Japan": ["city", "food", "nightlife", "history"],
+  "Santorini, Greece": ["sea", "islands", "sun", "quiet", "food"],
+  "Banff National Park": ["mountains", "nature", "adventure", "snow"],
+  "Brussels, Belgium": ["city", "food", "history", "nightlife"]
+};
+
+// Pentru un loc adăugat de utilizator, despre care nu știm mai mult: după tipul lui
+export const TYPE_TASTES = {
+  "city-break": ["city"],
+  beach: ["sea", "sun"],
+  mountain: ["mountains", "nature"]
+};
+
+// Locuri în care ai putut fi deja, pe lângă ideile din pașaport, ca să poți scrie
+// „am fost în Malaga”. names: cum se pot scrie (primul e cel afișat în engleză), ro: în română.
+export const BEEN_PLACES = [
+  { names: ["Malaga", "Málaga"], tastes: ["sea", "sun", "city", "food", "history", "nightlife"] },
+  { names: ["Barcelona"], tastes: ["city", "sea", "food", "nightlife", "history", "sun"] },
+  { names: ["Madrid"], tastes: ["city", "food", "history", "nightlife"] },
+  { names: ["Valencia"], tastes: ["city", "sea", "food", "sun"] },
+  { names: ["Seville", "Sevilla"], ro: "Sevilla", tastes: ["city", "history", "food", "sun"] },
+  { names: ["Mallorca", "Majorca", "Palma"], tastes: ["sea", "islands", "sun", "nightlife", "nature"] },
+  { names: ["Ibiza"], tastes: ["sea", "islands", "nightlife", "sun"] },
+  { names: ["Tenerife", "Canary Islands", "Insulele Canare"], tastes: ["sea", "islands", "sun", "nature", "adventure"] },
+  { names: ["Rome", "Roma"], ro: "Roma", tastes: ["city", "history", "food"] },
+  { names: ["Florence", "Florența", "Firenze"], ro: "Florența", tastes: ["city", "history", "food"] },
+  { names: ["Venice", "Veneția", "Venezia"], ro: "Veneția", tastes: ["city", "history", "food"] },
+  { names: ["Milan", "Milano"], ro: "Milano", tastes: ["city", "food", "nightlife"] },
+  { names: ["Naples", "Napoli"], ro: "Napoli", tastes: ["city", "food", "history", "sea"] },
+  { names: ["Amalfi Coast", "Coasta Amalfi", "Amalfi"], ro: "Coasta Amalfi", tastes: ["sea", "food", "sun", "nature"] },
+  { names: ["Sicily", "Sicilia"], ro: "Sicilia", tastes: ["sea", "islands", "food", "history", "sun"] },
+  { names: ["Paris"], tastes: ["city", "history", "food", "nightlife"] },
+  { names: ["Nice", "Nisa"], ro: "Nisa", tastes: ["sea", "city", "sun", "food"] },
+  { names: ["London", "Londra"], ro: "Londra", tastes: ["city", "history", "nightlife", "food"] },
+  { names: ["Amsterdam"], tastes: ["city", "nightlife", "history"] },
+  { names: ["Berlin"], tastes: ["city", "nightlife", "history"] },
+  { names: ["Budapest", "Budapesta"], ro: "Budapesta", tastes: ["city", "history", "nightlife", "food"] },
+  { names: ["Athens", "Atena"], ro: "Atena", tastes: ["city", "history", "sun", "food"] },
+  { names: ["Corfu"], tastes: ["sea", "islands", "sun", "nature"] },
+  { names: ["Thassos", "Thasos"], tastes: ["sea", "islands", "sun", "quiet", "nature"] },
+  { names: ["Halkidiki", "Chalkidiki"], tastes: ["sea", "sun", "quiet", "nature"] },
+  { names: ["Mykonos"], tastes: ["sea", "islands", "nightlife", "sun"] },
+  { names: ["Rhodes", "Rodos"], ro: "Rodos", tastes: ["sea", "islands", "sun", "history"] },
+  { names: ["Zakynthos", "Zante"], tastes: ["sea", "islands", "sun", "nature", "nightlife"] },
+  { names: ["Antalya"], tastes: ["sea", "sun", "history", "nightlife"] },
+  { names: ["Bodrum"], tastes: ["sea", "sun", "nightlife"] },
+  { names: ["Cappadocia", "Capadocia"], ro: "Capadocia", tastes: ["nature", "adventure", "history", "quiet"] },
+  { names: ["Dubai"], tastes: ["city", "sun", "sea", "nightlife"] },
+  { names: ["Hurghada"], tastes: ["sea", "sun", "adventure"] },
+  { names: ["Sharm el-Sheikh", "Sharm"], tastes: ["sea", "sun", "adventure"] },
+  { names: ["Porto"], tastes: ["city", "food", "history", "sea"] },
+  { names: ["Madeira"], tastes: ["islands", "nature", "adventure", "sea", "sun"] },
+  { names: ["Split"], tastes: ["sea", "city", "history", "sun", "nightlife"] },
+  { names: ["Budva", "Montenegro", "Muntenegru"], tastes: ["sea", "sun", "nightlife", "history"] },
+  { names: ["Swiss Alps", "Alpii elvețieni", "Interlaken"], ro: "Alpii elvețieni", tastes: ["mountains", "snow", "nature", "adventure"] },
+  { names: ["Austrian Alps", "Alpii austrieci", "Alps", "Alpi"], ro: "Alpii austrieci", tastes: ["mountains", "snow", "nature"] },
+  { names: ["Mamaia", "Constanța", "Constanta"], tastes: ["sea", "nightlife", "sun"] },
+  { names: ["Brașov", "Brasov"], tastes: ["city", "mountains", "history", "nature"] },
+  { names: ["Sinaia", "Valea Prahovei"], tastes: ["mountains", "snow", "history", "nature"] },
+  { names: ["Cluj-Napoca", "Cluj"], tastes: ["city", "nightlife", "food"] },
+  { names: ["Bucharest", "București", "Bucuresti"], ro: "București", tastes: ["city", "nightlife", "food"] },
+  { names: ["Danube Delta", "Delta Dunării", "Delta"], ro: "Delta Dunării", tastes: ["nature", "quiet", "adventure"] }
+];

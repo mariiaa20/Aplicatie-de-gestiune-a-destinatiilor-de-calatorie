@@ -257,9 +257,26 @@ export default {
     bestTime: "Best time"
   },
 
+  // „Ce fel de loc cauți?” din Unde mergem? (data/tastes.js)
+  tastes: {
+    sea: "Sea and beaches",
+    islands: "Islands",
+    mountains: "Mountains",
+    city: "City",
+    food: "Good food",
+    history: "History and museums",
+    nightlife: "Nightlife",
+    nature: "Nature",
+    quiet: "Peace and quiet",
+    adventure: "Adventure",
+    sun: "Sun and heat",
+    snow: "Snow and skiing"
+  },
+
   next: {
     title: "Where next?",
     lead: "Can't choose your next trip? Let the departure board pick one for you.",
+    yourTrip: "Your trip",
     pickFrom: "Pick from",
     fromList: "My Travel List",
     anywhere: "🌍 Anywhere in the world",
@@ -276,6 +293,20 @@ export default {
     again: "Pick again",
     pick: "Pick my next trip",
     noAirport: "Not on the board, because they have no airport we know of: ",
+    taste: {
+      title: "What kind of place?",
+      likeLabel: "Like a place I have been to",
+      likePlaceholder: "e.g. Malaga",
+      known: (name, tastes) => `${name}: ${tastes}.`,
+      unknown: "I don't know this place yet. Tick below what you liked there.",
+      orPick: "Or pick what you like",
+      adjust: "Change what matters to you",
+      matching: (n) => (n === 1 ? "1 place matches" : `${n} places match`),
+      clear: "Clear",
+      noMatch: "No place matches these choices. Tick fewer things, or pick another month or budget.",
+      reasonLike: (name, tastes) => `Like ${name}: ${tastes}.`,
+      reasonTaste: (tastes) => `It has what you like: ${tastes}.`
+    },
     inRomania: "Not on the board, because they are in Romania and easier to reach without a plane: ",
     // a smaller city: the flight leaves from the nearest big airport
     viaOption: (city, airport) => `${city} (flying from ${airport})`,
