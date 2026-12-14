@@ -4,6 +4,7 @@ import destinationsRouter from "./routes/destinations.js";
 import categoriesRouter from "./routes/categorii.js";
 import authRouter from "./routes/auth.js";
 import { requireAuth } from "./middleware/auth.js";
+import aiRouter from "./routes/ai.js";
 import { messagesFor } from "./messages.js";
 
 const app = express();
@@ -30,6 +31,8 @@ app.use("/auth", authRouter);
 
 // Tot ce e sub /destinations cere un token valid; fără el, 401
 app.use("/destinations", requireAuth, destinationsRouter);
+// Biroul de informații din „Unde mergem?”: dorința scrisă liber -> filtre (AI sau cuvinte-cheie)
+app.use("/ai", requireAuth, aiRouter);
 // Etapa 10: a doua tabelă, pentru select-ul din formular (cheia "categories" din tw.json).
 // E aceeași listă pentru toți, deci rămâne publică.
 app.use("/categorii", categoriesRouter);

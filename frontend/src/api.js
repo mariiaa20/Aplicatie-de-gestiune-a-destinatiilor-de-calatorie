@@ -119,6 +119,15 @@ export function deleteDestination(id) {
   return request(`/destinations/${id}`, { method: "DELETE" });
 }
 
+// Biroul de informații din „Unde mergem?”: textul scris liber -> filtre
+// { tastes, avoid, month, budget, like, note, source }, înțelese de AI sau după cuvinte-cheie
+export function understandWishes(text) {
+  return request("/ai/wishes", {
+    method: "POST",
+    body: JSON.stringify({ text }),
+  });
+}
+
 // Etapa 10: categoriile din baza de date (tabela categorii), pentru select-ul din formular
 export function fetchCategories() {
   return request("/categorii");

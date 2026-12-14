@@ -432,6 +432,34 @@ export default {
     inRomania: "Nu apar pe panou, pentru că sunt în România și ajungi mai ușor fără avion: ",
     viaOption: (city, airport) => `${city} (zbor din ${airport})`,
     // pe tablă intră doar litere fără diacritice, cel mult 9
+    // biroul de informații: scrii ce vrei, panoul alege dintre locurile care se potrivesc
+    wish: {
+      title: "Birou de informații",
+      lead: "Spune în câteva cuvinte ce vrei de la vacanță, iar panoul alege o călătorie pe măsură.",
+      label: "Ce vrei de la vacanță",
+      placeholder: "De exemplu: o săptămână liniștită la mare în mai, mâncare bună, fără petreceri, sub 500 €",
+      examples: [
+        "O săptămână liniștită la mare în mai, sub 500 €",
+        "Munte și zăpadă de Crăciun",
+        "Ceva ca Malaga, dar nu foarte scump",
+        "Un oraș cu muzee și mâncare bună, fără aglomerație"
+      ],
+      tryOne: "Sau încearcă:",
+      submit: "Găsește-mi vacanța",
+      thinking: "Citesc…",
+      understood: "Am înțeles:",
+      without: (taste) => `fără ${taste.toLowerCase()}`,
+      inMonth: (month) => `în ${month}`,
+      likePlace: (place) => `ca ${place}`,
+      byAi: "Înțeles de AI (Gemini)",
+      byKeywords: "Înțeles după cuvinte-cheie",
+      aiDown: "AI-ul nu a răspuns, așa că am căutat cuvinte-cheie.",
+      relaxed: (parts) => `Nimic nu bifa tot, așa că panoul a lăsat deoparte ${parts}.`,
+      dropped: { month: "luna", budget: "bugetul" },
+      nothing: "Nu am recunoscut ce cauți. Încearcă cuvinte ca mare, munte, oraș, liniște, în mai sau sub 500 €.",
+      noMatch: "Niciun loc nu se potrivește cu tot ce ai scris. Încearcă mai puține cerințe.",
+      shortcut: "Ctrl + Enter"
+    },
     remarks: {
       boarding: "IMBARCARE",
       onTime: "LA TIMP",

@@ -37,7 +37,11 @@ const ro = {
   wrongLogin: "Email sau parolă greșită",
   authRequired: "Autentificare necesară",
   tokenInvalid: "Token invalid sau expirat",
-  userGone: "Utilizatorul nu mai există"
+  userGone: "Utilizatorul nu mai există",
+  // biroul de informații din „Unde mergem?”
+  wishRequired: "Scrie ce îți dorești de la vacanță",
+  wishTooLong: (max) => `Textul are cel mult ${max} de caractere`,
+  tooManyWishes: "Prea multe cereri într-un minut. Mai încearcă puțin mai târziu"
 };
 
 const en = {
@@ -74,7 +78,11 @@ const en = {
   wrongLogin: "Wrong email or password",
   authRequired: "You need to log in",
   tokenInvalid: "Invalid or expired token",
-  userGone: "The user no longer exists"
+  userGone: "The user no longer exists",
+  // the information desk in Where next?
+  wishRequired: "Write what you want from your holiday",
+  wishTooLong: (max) => `The text has at most ${max} characters`,
+  tooManyWishes: "Too many requests in one minute. Try again a little later"
 };
 
 const MESSAGES = { ro, en };

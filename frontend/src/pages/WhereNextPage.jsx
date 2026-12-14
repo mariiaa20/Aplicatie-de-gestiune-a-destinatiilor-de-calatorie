@@ -11,7 +11,9 @@ import ServerError from "../components/ServerError.jsx";
 import { useLanguage } from "../i18n/LanguageContext.js";
 import { placeName } from "../i18n/places.js";
 import TastePicker from "../components/TastePicker.jsx";
-import { findPlace, knownPlaces, rankByTaste, sharedTastes } from "../utils/tastes.js";
+import WishDesk from "../components/WishDesk.jsx";
+import { understandWishes } from "../api.js";
+import { findPlace, knownPlaces, rankByTaste, sharedTastes, withoutAvoided } from "../utils/tastes.js";
 import styles from "./WhereNextPage.module.css";
 
 const LINES = 6;
@@ -28,6 +30,28 @@ function rowFor(trip, line, remark) {
     gate: gateOf(trip.title),
     remark
   };
+}
+
+// The places the board can choose from, with the same fields for both sources.
+// A plain function (not only a useMemo), because the information desk needs it too,
+// with the filters it has just understood, before they are on the page.
+function buildPool(destinations, { source, month, budget, avoid = [] }) {
+  const inList = (title) => destinations.find((d) => d.title.toLowerCase() === title.toLowerCase());
+  const planned = destinations
+    .filter((d) => !d.visited)
+    .map((d) => ({ ...d, from: d.periodFrom, to: d.periodTo }));
+  // "Anywhere": the places still to visit from the list, plus every idea not in it yet
+  const ideas = SUGGESTIONS.filter((s) => !inList(s.title));
+  const trips = source === "list" ? planned : [...planned, ...ideas];
+  const fitting = trips
+    // only places abroad that we can fly to: each one gets its airport
+    .map((t) => ({ ...t, airport: airportFor(t.title) }))
+    .filter((t) => isAbroad(t.airport))
+    // places without a period can go any month
+    .filter((t) => !month || !t.from || periodIncludesMonth(t.from, t.to, month))
+    .filter((t) => !budget || t.budget === budget);
+  // what the traveler does not want (from the information desk)
+  return withoutAvoided(fitting, avoid);
 }
 
 // Where next? A departure board picks the next trip at random,
@@ -61,26 +85,13 @@ export default function WhereNextPage() {
   const [likeText, setLikeText] = useState("");
   const [tastes, setTastes] = useState([]);
   const [reason, setReason] = useState(null); // de ce a ales panoul locul de pe bilet
+  // biroul de informații: ce nu vrea omul („fără petreceri”), scos din locurile posibile
+  const [avoid, setAvoid] = useState([]);
 
-  // the places the board can choose from, with the same fields for both sources
-  const pool = useMemo(() => {
-    const inList = (title) => destinations.find((d) => d.title.toLowerCase() === title.toLowerCase());
-    const planned = destinations
-      .filter((d) => !d.visited)
-      .map((d) => ({ ...d, from: d.periodFrom, to: d.periodTo }));
-    // "Anywhere": the places still to visit from the list, plus every idea not in it yet
-    const ideas = SUGGESTIONS.filter((s) => !inList(s.title));
-    const trips = source === "list" ? planned : [...planned, ...ideas];
-    return (
-      trips
-        // only places abroad that we can fly to: each one gets its airport
-        .map((t) => ({ ...t, airport: airportFor(t.title) }))
-        .filter((t) => isAbroad(t.airport))
-        // places without a period can go any month
-        .filter((t) => !month || !t.from || periodIncludesMonth(t.from, t.to, month))
-        .filter((t) => !budget || t.budget === budget)
-    );
-  }, [destinations, source, month, budget]);
+  const pool = useMemo(
+    () => buildPool(destinations, { source, month, budget, avoid }),
+    [destinations, source, month, budget, avoid]
+  );
 
   // the places the field "Like a place I have been to" knows: ideas, places people often
   // visit (Malaga, Barcelona...) and the places ticked in My Travel List
@@ -119,6 +130,7 @@ export default function WhereNextPage() {
   function clearTastes() {
     setLikeText("");
     setTastes([]);
+    setAvoid([]);
   }
 
   // places from the list that the board leaves out, because we do not know their airport
@@ -145,20 +157,71 @@ export default function WhereNextPage() {
   const listed = pick && destinations.find((d) => d.title.toLowerCase() === pick.title.toLowerCase());
   const trip = pick && (listed ? { ...pick, id: listed.id } : pick);
 
-  function handlePick() {
+  // Starts the board: picks one of choices, fills the other lines from onBoard.
+  // wanted / likeTitle: what the traveler likes, for the line on the pass (or nothing)
+  function roll(fromChoices, fromBoard, wanted, likeTitle) {
     unlockFlapSound(); // a click: the browser now lets the board make a sound
-    const chosen = pickOne(choices, pick?.title);
+    const chosen = pickOne(fromChoices, pick?.title);
     if (!chosen) return;
-    const others = someOthers(onBoard, chosen, LINES - 1);
+    const others = someOthers(fromBoard, chosen, LINES - 1);
     setPick(chosen);
     // what the chosen place has from what you like, for the line on the pass
-    setReason(ranked ? { like: liked?.title ?? null, tastes: sharedTastes(chosen, tastes) } : null);
+    setReason(wanted.length > 0 ? { like: likeTitle ?? null, tastes: sharedTastes(chosen, wanted) } : null);
     setRows([
       rowFor(chosen, 0, "boarding"),
       ...others.map((trip, i) => rowFor(trip, i + 1, OTHER_REMARKS[i % OTHER_REMARKS.length]))
     ]);
     setPhase("rolling");
     setRolls(rolls + 1);
+  }
+
+  function handlePick() {
+    roll(choices, onBoard, ranked ? tastes : [], liked?.title);
+  }
+
+  // Biroul de informații: serverul transformă textul în filtre, iar aici filtrele ajung în
+  // fișă și panoul pornește singur. Dacă nimic nu bifează tot, lasă deoparte întâi bugetul,
+  // apoi luna (ce fel de loc e contează cel mai mult). Întoarce ce s-a întâmplat, pentru birou.
+  async function handleWish(text) {
+    const wishes = await understandWishes(text);
+    const likedPlace = wishes.like ? findPlace(wishes.like, places) : null;
+    // ce vrea omul, plus ce are locul de referință („ca Malaga”), fără ce nu vrea
+    const wanted = [...new Set([...wishes.tastes, ...(likedPlace?.tastes ?? [])])].filter(
+      (taste) => !wishes.avoid.includes(taste)
+    );
+    const understoodSomething =
+      wanted.length > 0 || wishes.avoid.length > 0 || wishes.month || wishes.budget;
+    if (!understoodSomething) return { wishes, likedPlace, status: "nothing" };
+
+    const attempts = [
+      { month: wishes.month, budget: wishes.budget, dropped: [] },
+      { month: wishes.month, budget: "", dropped: ["budget"] },
+      { month: "", budget: wishes.budget, dropped: ["month"] },
+      { month: "", budget: "", dropped: ["month", "budget"] }
+    ].filter(
+      // o încercare care lasă deoparte ceva ce nici nu fusese cerut ar fi aceeași ca una de dinainte
+      (attempt) =>
+        (!attempt.dropped.includes("budget") || wishes.budget) &&
+        (!attempt.dropped.includes("month") || wishes.month)
+    );
+
+    for (const attempt of attempts) {
+      const nextPool = buildPool(destinations, { source: "anywhere", ...attempt, avoid: wishes.avoid });
+      const nextRanked = wanted.length > 0 ? rankByTaste(nextPool, wanted, likedPlace?.title) : null;
+      const nextChoices = nextRanked ? nextRanked.top : nextPool;
+      if (nextChoices.length === 0) continue;
+
+      // fișa din stânga arată ce s-a înțeles, ca omul să poată schimba de acolo
+      setSource("anywhere");
+      setMonth(attempt.month);
+      setBudget(attempt.budget);
+      setTastes(wanted);
+      setAvoid(wishes.avoid);
+      setLikeText(likedPlace ? likedPlace.shown : "");
+      roll(nextChoices, nextRanked ? nextRanked.matches : nextPool, wanted, likedPlace?.title);
+      return { wishes, likedPlace, status: "picked", dropped: attempt.dropped };
+    }
+    return { wishes, likedPlace, status: "noMatch" };
   }
 
   // "Like Malaga: sea and beaches, sun." in the chosen language, or nothing
@@ -327,10 +390,12 @@ export default function WhereNextPage() {
           </div>
         </section>
 
-        {/* right: the departure board, the button and the pass */}
+        {/* right: the information desk, the departure board, the button and the pass */}
         <div className={styles.stage}>
           {!loading && (
             <>
+              <WishDesk onWish={handleWish} busy={phase === "rolling"} />
+
               <DepartureBoard
                 rows={boardRows}
                 lines={LINES}

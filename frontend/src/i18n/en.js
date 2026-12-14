@@ -329,6 +329,34 @@ export default {
     // a smaller city: the flight leaves from the nearest big airport
     viaOption: (city, airport) => `${city} (flying from ${airport})`,
     // pe tablă intră doar litere fără diacritice, cel mult 9
+    // the information desk: write what you want, the board picks among what fits
+    wish: {
+      title: "Information desk",
+      lead: "Tell us in a few words what you want from your holiday, and the board picks a trip that fits.",
+      label: "What you want from your holiday",
+      placeholder: "For example: a quiet week by the sea in May, good food, no parties, under €500",
+      examples: [
+        "A quiet week by the sea in May, under €500",
+        "Mountains and snow at Christmas",
+        "Something like Malaga, but not too expensive",
+        "A city with museums and good food, no crowds"
+      ],
+      tryOne: "Or try:",
+      submit: "Find my holiday",
+      thinking: "Reading…",
+      understood: "Understood:",
+      without: (taste) => `no ${taste.toLowerCase()}`,
+      inMonth: (month) => `in ${month}`,
+      likePlace: (place) => `like ${place}`,
+      byAi: "Understood by AI (Gemini)",
+      byKeywords: "Understood from keywords",
+      aiDown: "The AI did not answer, so the keywords were used.",
+      relaxed: (parts) => `Nothing fitted everything, so the board left out: ${parts}.`,
+      dropped: { month: "the month", budget: "the budget" },
+      nothing: "Nothing was recognised. Try words like sea, mountains, city, quiet, in May or under €500.",
+      noMatch: "No place fits all of this. Try fewer wishes.",
+      shortcut: "Ctrl + Enter"
+    },
     remarks: {
       boarding: "BOARDING",
       onTime: "ON TIME",

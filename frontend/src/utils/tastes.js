@@ -67,6 +67,10 @@ export function rankByTaste(trips, wanted, skip) {
   return { top: top.map((item) => item.trip), matches: scored.map((item) => item.trip) };
 }
 
+// Fără locurile care au ceva ce omul nu vrea („fără petreceri” scoate locurile cu viață de noapte)
+export const withoutAvoided = (trips, avoid) =>
+  avoid.length === 0 ? trips : trips.filter((trip) => !tastesOf(trip).some((taste) => avoid.includes(taste)));
+
 // ce are locul ales din ce îți place, pentru rândul de pe bilet (întâi cele mai importante)
 export const sharedTastes = (trip, wanted) =>
   tastesOf(trip)
