@@ -169,6 +169,15 @@
   white-space: nowrap;
 }
 
+/* numele pasagerului: întreg, pe două rânduri dacă e lung */
+.fields dd.passengerName {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
 /* why the board chose this place, after what you like */
 .reason {
   margin-top: 14px;

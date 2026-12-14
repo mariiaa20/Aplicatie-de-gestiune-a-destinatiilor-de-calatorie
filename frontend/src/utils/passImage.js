@@ -50,6 +50,28 @@ function field(ctx, c, x, y, label, value, width = 150) {
   ctx.fillText(fit(ctx, value, width), x, y + 20);
 }
 
+// Like field, but a value that does not fit goes on two smaller lines (the passenger's
+// full name), still above the next row of fields
+function fieldTwoLines(ctx, c, x, y, label, value, width = 150) {
+  ctx.font = "800 15px Manrope, sans-serif";
+  if (ctx.measureText(value).width <= width || !value.includes(" ")) {
+    field(ctx, c, x, y, label, value, width);
+    return;
+  }
+  field(ctx, c, x, y, label, "", width);
+  ctx.fillStyle = c.ink;
+  ctx.font = "800 13px Manrope, sans-serif";
+  const words = value.split(" ");
+  let first = words[0];
+  let i = 1;
+  while (i < words.length && ctx.measureText(`${first} ${words[i]}`).width <= width) {
+    first += ` ${words[i]}`;
+    i++;
+  }
+  ctx.fillText(fit(ctx, first, width), x, y + 17);
+  ctx.fillText(fit(ctx, words.slice(i).join(" "), width), x, y + 32);
+}
+
 // pass: everything printed on the ticket (see BoardingPass.jsx);
 // pass.labels: the names of the fields in the chosen language (t.pass.fields + heading)
 export async function downloadPassImage(pass) {
@@ -135,7 +157,7 @@ export async function downloadPassImage(pass) {
   ctx.fillStyle = c.rule;
   ctx.fillRect(30, 180, STUB - 64, 1);
   const cols = [30, 186, 342, 498];
-  field(ctx, c, cols[0], 206, label.passenger, pass.name);
+  fieldTwoLines(ctx, c, cols[0], 206, label.passenger, pass.name);
   field(ctx, c, cols[1], 206, label.flight, pass.flight);
   field(ctx, c, cols[2], 206, label.date, pass.date);
   field(ctx, c, cols[3], 206, label.boarding, pass.boarding);

@@ -15,6 +15,7 @@ import WishDesk from "../components/WishDesk.jsx";
 import { understandWishes } from "../api.js";
 import { findPlace, knownPlaces, rankByTaste, sharedTastes, withoutAvoided } from "../utils/tastes.js";
 import styles from "./WhereNextPage.module.css";
+import { useAuth } from "../auth/AuthContext.jsx";
 
 const LINES = 6;
 // the remarks are kept as keys; the text, in the chosen language, is in t.next.remarks
@@ -59,6 +60,8 @@ function buildPool(destinations, { source, month, budget, avoid = [] }) {
 export default function WhereNextPage() {
   const { destinations, loading, error, addSuggestion } = useOutletContext();
   const { t, lang } = useLanguage();
+  // pe bilet apare numele celui din cont, dacă nu scrie altul în câmpul „Pasager”
+  const { user } = useAuth();
 
   const [source, setSource] = useState("list"); // "list" or "anywhere"
   const [month, setMonth] = useState("");
@@ -368,7 +371,7 @@ export default function WhereNextPage() {
                     type="text"
                     value={passenger}
                     maxLength={24}
-                    placeholder={t.next.passengerPlaceholder}
+                    placeholder={user?.nume || t.next.passengerPlaceholder}
                     onChange={(e) => setPassenger(e.target.value)}
                   />
                 </label>
@@ -457,7 +460,7 @@ export default function WhereNextPage() {
                 <div className={styles.slot} key={trip.title}>
                   <BoardingPass
                     trip={trip}
-                    passenger={passenger}
+                    passenger={passenger.trim() || user?.nume || ""}
                     boardingTime={rows[0]?.time}
                     onAdd={handleAdd}
                     saving={saving}

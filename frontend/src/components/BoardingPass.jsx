@@ -120,7 +120,8 @@ export default function BoardingPass({ trip, passenger, boardingTime, onAdd, sav
         <dl className={styles.fields}>
           <div>
             <dt>{fields.passenger}</dt>
-            <dd>{name}</dd>
+            {/* numele întreg, pe două rânduri dacă e lung, nu tăiat cu „...” */}
+            <dd className={styles.passengerName}>{name}</dd>
           </div>
           <div>
             <dt>{fields.flight}</dt>
