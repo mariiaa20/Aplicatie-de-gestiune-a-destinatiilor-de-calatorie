@@ -16,14 +16,16 @@ export const pool = mysql.createPool({
 
 // La pornire: verifică legătura cu baza de date. Prima pornire a containerului durează
 // câteva secunde (creează tabelele), așa că se încearcă de mai multe ori înainte de a renunța.
-export async function waitForDatabase({ tries = 10, delayMs = 2000 } = {}) {
+// Etapa 12: în Docker, backendul pornește după healthcheck-ul bazei, dar se reîncearcă
+// oricum, pentru că un calculator mai lent poate avea nevoie de câteva secunde în plus.
+export async function waitForDatabase({ tries = 15, delayMs = 2000 } = {}) {
   for (let attempt = 1; ; attempt++) {
     try {
       await pool.query("SELECT 1");
       return;
     } catch (err) {
       if (attempt >= tries) throw err;
-      console.log(`Baza de date nu răspunde încă (${err.code || err.message}), reîncerc...`);
+      console.log(`Baza de date indisponibilă (${attempt}/${tries}): ${err.code || err.message}`);
       await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
   }

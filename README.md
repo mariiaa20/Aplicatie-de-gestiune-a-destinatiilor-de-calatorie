@@ -19,21 +19,28 @@ Sample data used across all stages:
 Stage 6 added Lisbon, the Dolomites and Brussels in `frontend/db.json`. Since stage 9 the destinations are kept by the Express server in `backend/`, and since stage 10 they live in a MariaDB database (`database/schema.sql`), with the six sample destinations inserted at the first start.
 
 ## How to run
-The database runs in Docker (Docker Desktop on Windows), the server and the site in two terminals:
+The whole app runs in Docker (Docker Desktop on Windows), with one command, from the project folder:
 ```bash
-cp .env.example .env && docker compose up -d                      # the MariaDB database, from the project folder
-cd backend && cp .env.example .env && npm install && npm run dev  # terminal 1, the API on http://localhost:3001
-cd frontend && npm install && npm run dev                         # terminal 2, the site on http://localhost:5173
+cp .env.example .env          # once; then change the passwords and JWT_SECRET
+docker compose up --build     # the database, the API and the site
 ```
-The destinations are saved in the database, so they stay after a restart of the server or of the computer. To start again from the six sample destinations: `docker compose down -v`, then `docker compose up -d`.
+Site: http://localhost:8080 · API: http://localhost:3001. Demo accounts: `ana@travel.local` (four destinations) and `bogdan@travel.local` (two), both with the password `parola123`.
 
-Since stage 11 the site asks for a login. Demo accounts: `ana@travel.local` (four destinations) and `bogdan@travel.local` (two), both with the password `parola123`. In `backend/.env`, put your own `JWT_SECRET` (the command is in `.env.example`).
+The destinations and the accounts are saved in the database, so they stay after `docker compose down` and `up`. To start again from the sample data: `docker compose down -v`, then `docker compose up --build`.
+
+For development, with instant reload, only the database runs in Docker, and the server and the site run with `npm run dev` in two terminals:
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db   # the database, with port 3306 open
+cd backend && cp .env.example .env && npm install && npm run dev          # terminal 1, the API on http://localhost:3001
+cd frontend && npm install && npm run dev                                 # terminal 2, the site on http://localhost:5173
+```
+In `backend/.env`, put your own `JWT_SECRET` (the command is in `.env.example`).
 
 ## AI usage
 | Tool | Used for |
 |---|---|
 | ChatGPT / Gemini | README structure, data model, stages 1-4 |
-| Claude | Stage 5: state, delete, light and dark theme. Stage 6: loading data from json-server. Stage 7: form, validation, saving to the API, plus the pages, the travel globe and the passport look. Stage 8: layout and routes, detail page, CSS Modules. Stage 9: the Express server, validation, error messages. Stage 10: the MariaDB schema, the SQL routes, Docker Compose. Stage 11: accounts with bcrypt and JWT, private pages, the passport control page |
+| Claude | Stage 5: state, delete, light and dark theme. Stage 6: loading data from json-server. Stage 7: form, validation, saving to the API, plus the pages, the travel globe and the passport look. Stage 8: layout and routes, detail page, CSS Modules. Stage 9: the Express server, validation, error messages. Stage 10: the MariaDB schema, the SQL routes, Docker Compose. Stage 11: accounts with bcrypt and JWT, private pages, the passport control page. Stage 12: the Dockerfiles, nginx, the full Docker Compose |
 
 Details per stage: see the `ai-log/` folder.
 
@@ -49,7 +56,8 @@ Details per stage: see the `ai-log/` folder.
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
-- [ ] Stage 12: Docker Compose
+- [x] Stage 12: Docker Compose
+- [ ] Stage 13: final presentation
 
 ## Stage 2: data logic
 Plain JavaScript, no DOM. `destinations.js` holds the array and the functions that read and change it. Results are printed in the browser console (F12).
@@ -475,3 +483,57 @@ docker compose exec db mariadb -u travel -ptravel_schimba_ma travel -t -e "SELEC
 | S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L13-L28](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/65cdb3209bd2833db9863bae83a0f2e4d02b82fc/frontend/src/auth/AuthContext.jsx#L13-L28), [Layout.jsx#L85-L88](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/65cdb3209bd2833db9863bae83a0f2e4d02b82fc/frontend/src/components/Layout.jsx#L85-L88) | refresh, then Log out |
 | S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/65cdb3209bd2833db9863bae83a0f2e4d02b82fc/README.md), [etapa-11.md](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/blob/65cdb3209bd2833db9863bae83a0f2e4d02b82fc/ai-log/etapa-11.md) | read |
 | S11-R9 | commit "Stage 11" pushed | [65cdb32](https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie/commit/65cdb3209bd2833db9863bae83a0f2e4d02b82fc) | commit history |
+
+## Stage 12: Docker Compose
+The whole app runs with one command: nginx serves the built frontend, Node runs the API, MariaDB keeps the data.
+```bash
+cp .env.example .env
+docker compose up --build
+```
+App: http://localhost:8080 · API: http://localhost:3001
+
+```
+docker-compose.yml        three services: db (MariaDB), backend (the API), frontend (nginx)
+docker-compose.dev.yml    for npm run dev only: opens port 3306 of the database
+.env.example              passwords, JWT_SECRET, ports and the optional Gemini key, for docker compose
+backend/
+  Dockerfile              node:22-alpine, npm ci --omit=dev, runs as the user node, not root
+  .dockerignore           node_modules, .env, .git stay out of the image
+  src/db.js, server.js    the server tries the database 15 times, 2 seconds apart, before giving up
+frontend/
+  Dockerfile              two steps: Node builds the site (npm run build), nginx serves the files
+  nginx.conf              try_files: any address of the app gets index.html, so React Router draws the page
+  .dockerignore           node_modules, dist, .env stay out of the image
+```
+
+How it works:
+- In the compose network the name of a service is its address, so the backend reaches the database at `db:3306` (`DB_HOST: db`), not at `localhost`. Port 3306 is not opened to the computer: only the backend uses the database.
+- The React code runs in the browser, not in the container. So the site is built with `VITE_API_URL=http://localhost:3001`, the address seen from the computer; `http://backend:3001` would mean nothing to the browser. Vite writes this value into the JavaScript files at build time, which is why it is a build argument (`args` in compose, `ARG` in the Dockerfile) and not a variable given when the container starts.
+- The site is now opened from port 8080, so the backend accepts requests from there: `CORS_ORIGIN: http://localhost:8080` (and `127.0.0.1:8080`).
+- The frontend image is built in two steps: the first has Node and builds the files, the second has only nginx and the files from `dist`. The final image has no Node and no development tools.
+- `nginx.conf` sends `index.html` for every address that is not a file on disk. Without it, refreshing `/destinations/3` would give nginx's own 404, because only React Router knows that page; the Vite dev server did this by itself.
+- The backend starts only when the database reports it is healthy (`depends_on` with `condition: service_healthy`, using the healthcheck from stage 10), and it still retries the connection, in case the computer is slower.
+- The secrets are required: `${JWT_SECRET:?...}`, `${DB_PASSWORD:?...}` and `${DB_ROOT_PASSWORD:?...}` stop compose with a clear message when `.env` is missing or old, instead of starting with a default secret. The values in `.env.example` are test values that start the app as they are; in `.env` you put your own.
+- `.env` is never copied into an image (`.dockerignore`); the values come from compose. `dotenv` stays in the server for development, and in the container it simply finds no file.
+- `npm ci` in the Dockerfiles installs exactly the versions in `package-lock.json`, so both lock files are on GitHub.
+- The Gemini key of the information desk (`GEMINI_API_KEY`) is optional here too: without it, the desk uses the keywords.
+
+Commands:
+| Command | What it does |
+|---|---|
+| `docker compose up --build` | builds the images and starts everything |
+| `docker compose up -d` | starts in the background, without building again |
+| `docker compose ps` | shows the state of the three services |
+| `docker compose logs -f backend` | follows what the backend writes |
+| `docker compose down` | stops everything, keeps the data |
+| `docker compose down -v` | stops and deletes the database, so `schema.sql` runs again |
+
+The test from zero, like someone who has just cloned the repository:
+```bash
+docker compose down -v
+git clone https://github.com/mariiaa20/Aplicatie-de-gestiune-a-destinatiilor-de-calatorie.git test-final
+cd test-final
+cp .env.example .env
+docker compose up --build
+```
+Then: the app opens on http://localhost:8080, the login works and the list loads, refreshing a detail page is not a 404, the data is still there after `docker compose down` and `up`, and the repository has `.env.example` but not `.env`.

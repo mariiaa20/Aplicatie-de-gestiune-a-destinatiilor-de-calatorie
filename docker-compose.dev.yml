@@ -1,0 +1,8 @@
+# Doar pentru dezvoltare, cu npm run dev: publică portul bazei, ca serverul pornit
+# de pe calculator (backend/.env, DB_HOST=localhost) să o găsească.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
+# Pornește doar baza; serverul și site-ul rulează cu npm run dev, ca până acum.
+services:
+  db:
+    ports:
+      - "${DB_PORT:-3306}:3306"

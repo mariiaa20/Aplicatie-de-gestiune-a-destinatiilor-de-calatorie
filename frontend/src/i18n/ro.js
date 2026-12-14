@@ -575,7 +575,8 @@ export default {
       9: ["Backend propriu", "Express"],
       10: ["Bază de date", "MariaDB"],
       11: ["Conturi", "autentificare cu JWT"],
-      12: ["Docker", "o singură comandă"]
+      12: ["Docker", "o singură comandă"],
+      13: ["Prezentarea", "cea finală"]
     },
     comingSoon: "în curând",
     madeWithTitle: "Făcut cu",

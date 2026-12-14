@@ -1,4 +1,6 @@
-import "dotenv/config"; // încarcă backend/.env în process.env, înaintea celorlalte fișiere
+// încarcă backend/.env în process.env, înaintea celorlalte fișiere (dezvoltare locală).
+// În Docker nu există .env în imagine: valorile vin din docker-compose.yml.
+import "dotenv/config";
 import app from "./app.js";
 import { waitForDatabase } from "./db.js";
 
@@ -21,7 +23,7 @@ try {
   console.log("Conectat la MariaDB");
 } catch (err) {
   console.error("Nu mă pot conecta la baza de date:", err.message);
-  console.error("Pornește baza de date din folderul proiectului: docker compose up -d");
+  console.error("Pornește baza de date din folderul proiectului (vezi README, How to run).");
   process.exit(1);
 }
 

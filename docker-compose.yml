@@ -1,23 +1,22 @@
-# Baza de date MariaDB pentru dezvoltare.
-#   Pornire:  docker compose up -d
-#   Oprire:   docker compose down       (datele rămân în volumul db_data)
-#   Resetare: docker compose down -v    (șterge datele; la pornire schema.sql rulează din nou)
-# Parolele stau în .env, lângă acest fișier (cp .env.example .env). Fără .env se folosesc
-# valorile de rezervă de după ":-", aceleași ca în .env.example și în backend/.env.example.
+# Toată aplicația, cu o singură comandă (etapa 12):
+#   cp .env.example .env        o singură dată, apoi se schimbă parolele și JWT_SECRET
+#   docker compose up --build   construiește imaginile și pornește tot
+#   docker compose down         oprește tot, datele rămân în volumul db_data
+#   docker compose down -v      oprește și șterge baza; la pornire schema.sql rulează din nou
+# Site: http://localhost:8080 · API: http://localhost:3001
+# Pentru dezvoltare (npm run dev) vezi docker-compose.dev.yml, care publică portul bazei.
 services:
   db:
     image: mariadb:11.4
     container_name: travel-db
     restart: unless-stopped
     environment:
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_schimba_ma}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?seteaza DB_ROOT_PASSWORD in .env}
       # creează la prima pornire baza și utilizatorul aplicației; codul nu folosește root
       MARIADB_DATABASE: ${DB_NAME:-travel}
       MARIADB_USER: ${DB_USER:-travel}
-      MARIADB_PASSWORD: ${DB_PASSWORD:-travel_schimba_ma}
-    ports:
-      # backendul găsește baza la localhost:3306
-      - "${DB_PORT:-3306}:3306"
+      MARIADB_PASSWORD: ${DB_PASSWORD:?seteaza DB_PASSWORD in .env}
+    # portul 3306 nu e publicat: baza e folosită doar din rețeaua compose, de backend
     volumes:
       # datele rămân aici între reporniri
       - db_data:/var/lib/mysql
@@ -30,6 +29,44 @@ services:
       timeout: 5s
       retries: 20
       start_period: 20s
+
+  backend:
+    build: ./backend
+    container_name: travel-backend
+    restart: unless-stopped
+    environment:
+      PORT: 3001
+      # browserul deschide site-ul de pe 8080, deci de acolo vin cererile
+      CORS_ORIGIN: http://localhost:${FRONTEND_PORT:-8080},http://127.0.0.1:${FRONTEND_PORT:-8080}
+      DB_HOST: db # numele serviciului ține loc de adresă în rețeaua compose
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-travel}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-travel}
+      JWT_SECRET: ${JWT_SECRET:?seteaza JWT_SECRET in .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-2h}
+      # opțional: AI pentru biroul de informații; fără cheie, se folosesc cuvintele-cheie
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
+    # pornește abia după ce baza raportează că e gata (healthcheck-ul de mai sus)
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # browserul face cererile, deci e adresa văzută de pe calculator, nu http://backend:3001
+        VITE_API_URL: http://localhost:${BACKEND_PORT:-3001}
+    container_name: travel-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - backend
 
 volumes:
   db_data:

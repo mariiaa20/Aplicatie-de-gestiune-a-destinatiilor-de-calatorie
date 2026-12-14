@@ -470,7 +470,8 @@ export default {
       9: ["Own backend", "Express"],
       10: ["Database", "MariaDB"],
       11: ["Accounts", "login with JWT"],
-      12: ["Docker", "one command"]
+      12: ["Docker", "one command"],
+      13: ["Presentation", "the final one"]
     },
     comingSoon: "coming soon",
     madeWithTitle: "Made with",
